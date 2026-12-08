@@ -1,0 +1,415 @@
+:root {
+  --paper: #f6eedd;
+  --paper-edge: #eadcc0;
+  --desk: #d9c7a5;
+  --ink: #2e241c;
+  --ink-soft: #6b5947;
+  --accent: #8b3a1c;
+  --accent-ink: #fffaf0;
+  --rule: #d8c6a3;
+  --tag: #efe1c4;
+  --done: #9a8a76;
+  --serif: 'Frank Ruhl Libre', 'David', 'Times New Roman', serif;
+  --sans: 'Assistant', 'Arial Hebrew', 'Arial', sans-serif;
+  --tap: 56px;
+  --pad: 20px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 20px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  perspective: 2200px;
+}
+
+/* ---------- a page ---------- */
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 255, 255, .55), transparent 60%),
+    linear-gradient(to left, rgba(120, 90, 50, .10), transparent 18px),
+    var(--paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.page-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--pad) var(--pad) 32px;
+}
+
+.page-scroll.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 22px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font: 700 20px/1 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .toc-link:focus-visible, .search:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.btn-primary, .btn-cover { background: var(--accent); color: var(--accent-ink); }
+.btn-secondary { background: var(--paper); }
+.btn-small { min-height: 44px; padding: 0 14px; font-size: 17px; border-width: 1.5px; }
+.btn-bar { min-width: 120px; background: var(--paper); }
+
+/* ---------- cover ---------- */
+
+.cover {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .10), transparent 65%),
+    linear-gradient(to left, rgba(0, 0, 0, .25), transparent 22px),
+    #7a3b22;
+  color: #f8e9cc;
+}
+.cover-inner {
+  flex: 1;
+  margin: 18px;
+  border: 2px solid rgba(248, 233, 204, .55);
+  border-radius: 6px;
+  outline: 1px solid rgba(248, 233, 204, .3);
+  outline-offset: -10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 32px 24px;
+  text-align: center;
+}
+.cover-title {
+  font: 900 clamp(40px, 12vw, 64px)/1.15 var(--serif);
+  margin: 0;
+  max-width: 10ch;
+}
+.cover-ornament {
+  width: 120px;
+  height: 14px;
+  background:
+    radial-gradient(circle, #f8e9cc 3px, transparent 4px) center/14px 14px no-repeat,
+    linear-gradient(#f8e9cc, #f8e9cc) center/100% 1.5px no-repeat;
+  opacity: .8;
+}
+.btn-cover {
+  margin-top: 12px;
+  background: #f8e9cc;
+  color: #7a3b22;
+  border-color: #f8e9cc;
+  min-height: 64px;
+  padding: 0 34px;
+  font-size: 22px;
+}
+
+/* ---------- table of contents ---------- */
+
+.toc-head { text-align: center; padding-top: env(safe-area-inset-top); }
+.toc-title { font: 900 34px/1.2 var(--serif); margin: 8px 0 2px; }
+.toc-sub { font: 500 22px/1.3 var(--serif); color: var(--ink-soft); margin: 0 0 14px; }
+.search {
+  width: 100%;
+  min-height: var(--tap);
+  border: 2px solid var(--rule);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--ink);
+  padding: 0 16px;
+  font: 400 20px var(--sans);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.chapter { margin-top: 26px; }
+.chapter-title {
+  font: 700 26px/1.3 var(--serif);
+  color: var(--accent);
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--rule);
+}
+.chapter-list { list-style: none; margin: 0; padding: 0; }
+.chapter-list li { border-bottom: 1px dashed var(--rule); }
+.toc-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 6px 4px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 21px;
+}
+.toc-link:active { background: var(--tag); }
+.toc-empty { text-align: center; color: var(--ink-soft); margin-top: 32px; }
+
+/* ---------- recipe ---------- */
+
+.top-bar, .bottom-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--pad);
+  background: rgba(246, 238, 221, .96);
+}
+.top-bar {
+  padding-top: calc(10px + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--rule);
+  justify-content: space-between;
+}
+.bottom-bar {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+}
+.page-num { color: var(--ink-soft); font-size: 16px; direction: ltr; }
+
+.stale { margin: 0 0 10px; font-size: 15px; color: var(--ink-soft); }
+.top-bar .stale { margin: 0; text-align: left; }
+
+.recipe-title { font: 900 32px/1.2 var(--serif); margin: 6px 0 12px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tag {
+  background: var(--tag);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.note {
+  border: 1px solid var(--rule);
+  background: rgba(239, 225, 196, .5);
+  padding: 8px 14px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.note h3 { margin: 0; font: 700 17px/1.4 var(--sans); color: var(--accent); }
+.note p { margin: 2px 0 0; white-space: pre-line; }
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 0 6px;
+  border-bottom: 2px solid var(--rule);
+  padding-bottom: 6px;
+}
+.section-head h2 { font: 700 26px/1.3 var(--serif); margin: 0; color: var(--accent); }
+
+.ingredients, .steps { list-style: none; margin: 0; padding: 0; }
+.part-title { font-weight: 700; font-size: 21px; margin: 14px 0 2px; }
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 10px 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ingredients li + li .check, .steps li + li .check { border-top: 1px dashed rgba(216, 198, 163, .7); }
+.check-input {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  margin-top: 1px;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: #fffaf0;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+.check-input::after {
+  content: '';
+  width: 14px;
+  height: 8px;
+  border: solid var(--accent-ink);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg) translate(1px, -2px);
+  opacity: 0;
+}
+.check-input:checked { background: var(--accent); }
+.check-input:checked::after { opacity: 1; }
+.check-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.check-input:checked ~ .check-text { color: var(--done); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.check-input:checked ~ .step-num { background: var(--done); }
+
+.step-num {
+  flex: none;
+  min-width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 17px/30px var(--sans);
+  text-align: center;
+}
+.check-text { flex: 1; }
+
+.missing {
+  margin: 26px 0 8px;
+  padding: 22px 16px;
+  border: 2px dashed var(--rule);
+  border-radius: 14px;
+  text-align: center;
+}
+.missing-text { font: 700 26px/1.3 var(--serif); margin: 0 0 14px; color: var(--ink-soft); }
+
+.source {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 2px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.source-name { margin: 0; color: var(--ink-soft); }
+
+/* ---------- loading / error ---------- */
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--rule);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.error-text { font-size: 22px; max-width: 20ch; margin: 0; }
+
+/* ---------- page flip ---------- */
+/* Hebrew book: the spine is on the right. Turning forward lifts the left-hand page
+   and swings it over to the right; turning back brings it from the right. */
+
+.stage.flipping { pointer-events: none; }
+.page.leaving { z-index: 1; }
+.flip-out, .flip-in { z-index: 2; transform-origin: right center; will-change: transform; }
+.flip-out { animation: flip-out .55s cubic-bezier(.45, .05, .7, .4) forwards; }
+.flip-in { animation: flip-in .55s cubic-bezier(.3, .6, .55, .95) forwards; }
+.flip-out::after, .flip-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(60, 40, 20, .35), rgba(60, 40, 20, 0) 70%);
+}
+.flip-out::after { animation: shade-in .55s ease-in forwards; }
+.flip-in::after { animation: shade-out .55s ease-out forwards; }
+
+@keyframes flip-out { from { transform: rotateY(0deg); } to { transform: rotateY(90deg); } }
+@keyframes flip-in { from { transform: rotateY(90deg); } to { transform: rotateY(0deg); } }
+@keyframes shade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-out, .flip-in, .flip-out::after, .flip-in::after { animation: none; }
+}
+
+/* ---------- desktop: one page in the middle ---------- */
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .book { padding: 24px 0; }
+  .page { border-radius: 4px 10px 10px 4px; box-shadow: 0 18px 40px rgba(60, 40, 20, .28), 0 2px 6px rgba(60, 40, 20, .18); }
+  .page-scroll { padding: 28px 40px 40px; }
+  .top-bar, .bottom-bar { padding-left: 40px; padding-right: 40px; }
+}
+
+/* ---------- icons, arrows, title link ---------- */
+
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn-arrow { min-width: 88px; min-height: 60px; padding: 0 18px; background: var(--paper); }
+.btn-arrow .icon { width: 32px; height: 32px; }
+
+.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 6px 0 12px; }
+.title-row .recipe-title { margin: 0; flex: 1; min-width: 0; }
+.btn-original { flex: none; gap: 6px; min-height: 48px; padding: 0 14px; font-size: 17px; background: var(--paper); margin-top: 2px; }
+.btn-original .icon { width: 18px; height: 18px; }
+
+/* steps that can't be (un)marked yet */
+.check.locked { cursor: default; }
+.check.locked .check-input:not(:checked) { border-color: var(--rule); background: transparent; }
+.check.locked .check-input:checked { background: var(--done); border-color: var(--done); }
+
+/* ---------- attach a link ---------- */
+
+.missing .btn + .link-form { margin-top: 12px; }
+.link-fields { display: flex; flex-direction: column; gap: 10px; text-align: start; }
+.field {
+  width: 100%;
+  min-height: var(--tap);
+  border: 2px solid var(--rule);
+  border-radius: 14px;
+  background: #fffaf0;
+  color: var(--ink);
+  padding: 0 14px;
+  font: 400 18px var(--sans);
+}
+.field::placeholder { direction: rtl; text-align: right; color: var(--ink-soft); }
+.field:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.form-msg { margin: 0; min-height: 1.2em; font-size: 17px; color: var(--accent); font-weight: 600; }
+.form-actions { display: flex; gap: 10px; }
+.form-actions .btn { flex: 1; }
+
+[hidden] { display: none !important; }

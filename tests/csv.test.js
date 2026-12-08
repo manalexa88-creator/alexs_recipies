@@ -38,10 +38,12 @@ test('fixture: rows without a name are skipped, columns map A..L', () => {
   assert.ok(!JSON.stringify(r).includes('לא מוצג בדיקה'), 'column J is never carried');
 });
 
-test('chapters: fixed order, sheet order inside, "שונות" last, empty chapters dropped', () => {
+test('chapters: fixed order, alphabetical inside, "שונות" last, empty chapters dropped', () => {
   const ch = D.toChapters(D.rowsToRecipes(D.parseCSV(fixture)));
   assert.deepStrictEqual(ch.map((c) => c.title), ['סלטים', 'מנות ראשונות', 'מרקים', 'קינוחים', 'שונות']);
   assert.deepStrictEqual(ch[2].recipes.map((r) => r.name), ['בדיקה: בלי מרכיבים ובלי הכנה', 'בדיקה: מרכיבים בלי הכנה']);
+  const names = ch[4].recipes.map((r) => r.name);
+  assert.deepStrictEqual(names, names.slice().sort((a, b) => a.localeCompare(b, 'he')));
   assert.deepStrictEqual(ch[4].recipes.map((r) => r.name), ['בדיקה: סוג לא מוכר', 'בדיקה: סוג ריק']);
 });
 

@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: ספר המתכונים של אלכס",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Aged Cream Paper",
+        "canonical": "#F1E6CC",
+        "oklch": "oklch(92.7% 0.036 87.8)",
+        "tonalRamp": [
+          "#0E0B04",
+          "#262115",
+          "#433C2D",
+          "#635A46",
+          "#837963",
+          "#A69E8A",
+          "#CBC4B3",
+          "#F3EEE1"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Notebook Blue Ink",
+        "canonical": "#25344F",
+        "oklch": "oklch(32.5% 0.052 261.7)",
+        "tonalRamp": [
+          "#060B16",
+          "#192231",
+          "#323D52",
+          "#4C5B76",
+          "#6A7B99",
+          "#909FB9",
+          "#B8C5DB",
+          "#E5EFFF"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "canonical": "#5E594F",
+        "oklch": "oklch(46.6% 0.017 84.6)",
+        "tonalRamp": [
+          "#0D0B07",
+          "#24211C",
+          "#403D36",
+          "#5F5A51",
+          "#7F7A70",
+          "#A29E95",
+          "#C7C4BC",
+          "#F1EEE8"
+        ]
+      },
+      "red-pen": {
+        "role": "secondary",
+        "displayName": "Red Pen",
+        "canonical": "#B4473A",
+        "oklch": "oklch(54.2% 0.145 29.4)",
+        "tonalRamp": [
+          "#210000",
+          "#430804",
+          "#6B1F17",
+          "#96372C",
+          "#BF5547",
+          "#DE8173",
+          "#FCADA0",
+          "#FFDDD3"
+        ]
+      },
+      "red-pen-text": {
+        "role": "secondary",
+        "displayName": "Red Pen for Small Text",
+        "canonical": "#A23E32",
+        "oklch": "oklch(50.0% 0.135 29.5)",
+        "tonalRamp": [
+          "#200000",
+          "#410B07",
+          "#69221A",
+          "#933B30",
+          "#BB584B",
+          "#DA8376",
+          "#F8AFA3",
+          "#FFDFD5"
+        ]
+      },
+      "ruled-line": {
+        "role": "neutral",
+        "displayName": "Ruled-Line Blue",
+        "canonical": "#C8D5DD",
+        "oklch": "oklch(86.6% 0.018 234.5)",
+        "tonalRamp": [
+          "#080C0E",
+          "#1D2326",
+          "#363E43",
+          "#525C63",
+          "#717C83",
+          "#96A0A6",
+          "#BDC5CB",
+          "#E9F0F4"
+        ]
+      },
+      "sticky-yellow": {
+        "role": "tertiary",
+        "displayName": "Sticky-Note Yellow",
+        "canonical": "#E9C46A",
+        "oklch": "oklch(83.4% 0.117 87.4)",
+        "tonalRamp": [
+          "#150800",
+          "#301E00",
+          "#513900",
+          "#745600",
+          "#977514",
+          "#B79B56",
+          "#D9C28A",
+          "#FFEDC3"
+        ]
+      },
+      "cardboard-blue": {
+        "role": "neutral",
+        "displayName": "Cardboard Blue",
+        "canonical": "#4B6B7B",
+        "oklch": "oklch(50.9% 0.045 230.4)",
+        "tonalRamp": [
+          "#030D13",
+          "#13242C",
+          "#2A414C",
+          "#435F6D",
+          "#607F8F",
+          "#88A3B1",
+          "#B2C8D4",
+          "#E0F2FB"
+        ]
+      },
+      "cover-cream": {
+        "role": "neutral",
+        "displayName": "Cover Cream",
+        "canonical": "#F3EAD3",
+        "oklch": "oklch(93.8% 0.032 89.1)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#252117",
+          "#423D2F",
+          "#615A49",
+          "#827A66",
+          "#A59E8D",
+          "#C9C4B5",
+          "#F3EEE3"
+        ]
+      },
+      "label-cream": {
+        "role": "neutral",
+        "displayName": "Label Cream",
+        "canonical": "#F3EAD3",
+        "oklch": "oklch(93.8% 0.032 89.1)",
+        "tonalRamp": [
+          "#0E0B05",
+          "#252117",
+          "#423D2F",
+          "#615A49",
+          "#827A66",
+          "#A59E8D",
+          "#C9C4B5",
+          "#F3EEE3"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Dark Desk",
+        "canonical": "#2B3138",
+        "oklch": "oklch(31.0% 0.015 252.3)",
+        "tonalRamp": [
+          "#090B0E",
+          "#1E2226",
+          "#393E43",
+          "#555B62",
+          "#747B83",
+          "#999FA6",
+          "#C0C5CA",
+          "#EBEFF3"
+        ]
+      },
+      "tab-salad": {
+        "role": "tertiary",
+        "displayName": "Salad Tab Green",
+        "canonical": "#5E7A4F",
+        "oklch": "oklch(54.6% 0.072 135.1)",
+        "tonalRamp": [
+          "#050E02",
+          "#182610",
+          "#304426",
+          "#4B633E",
+          "#68845A",
+          "#8FA783",
+          "#B7CBAD",
+          "#E5F4DD"
+        ]
+      },
+      "tab-first": {
+        "role": "tertiary",
+        "displayName": "First Courses Tab Ochre",
+        "canonical": "#8A6430",
+        "oklch": "oklch(53.2% 0.084 72.8)",
+        "tonalRamp": [
+          "#150800",
+          "#311D01",
+          "#513711",
+          "#755426",
+          "#987341",
+          "#B9986F",
+          "#DBBF9D",
+          "#FFEBD1"
+        ]
+      },
+      "tab-hot": {
+        "role": "tertiary",
+        "displayName": "Hot Dishes Tab Slate",
+        "canonical": "#4E6B78",
+        "oklch": "oklch(51.0% 0.040 227.4)",
+        "tonalRamp": [
+          "#030D12",
+          "#15242B",
+          "#2C404A",
+          "#465F6B",
+          "#637F8C",
+          "#8AA3AE",
+          "#B3C8D1",
+          "#E2F1F9"
+        ]
+      },
+      "tab-oven": {
+        "role": "tertiary",
+        "displayName": "Oven Tab Amber",
+        "canonical": "#8E6020",
+        "oklch": "oklch(52.7% 0.098 71.0)",
+        "tonalRamp": [
+          "#170700",
+          "#331B00",
+          "#553504",
+          "#795119",
+          "#9D7036",
+          "#BE9667",
+          "#DFBE97",
+          "#FFEACC"
+        ]
+      },
+      "tab-soup": {
+        "role": "tertiary",
+        "displayName": "Soup Tab Brick",
+        "canonical": "#A9524A",
+        "oklch": "oklch(54.4% 0.116 26.9)",
+        "tonalRamp": [
+          "#1E0101",
+          "#3D100D",
+          "#632823",
+          "#8C413A",
+          "#B35E56",
+          "#D3877F",
+          "#F2B2AA",
+          "#FFE1DA"
+        ]
+      },
+      "tab-dessert": {
+        "role": "tertiary",
+        "displayName": "Dessert Tab Plum",
+        "canonical": "#7A5889",
+        "oklch": "oklch(51.5% 0.085 315.1)",
+        "tonalRamp": [
+          "#120517",
+          "#2B1933",
+          "#4A3254",
+          "#6B4D78",
+          "#8D6B9C",
+          "#AF92BC",
+          "#D2BADD",
+          "#F9E7FF"
+        ]
+      },
+      "tab-other": {
+        "role": "tertiary",
+        "displayName": "Other Tab Grey",
+        "canonical": "#5E594F",
+        "oklch": "oklch(46.6% 0.017 84.6)",
+        "tonalRamp": [
+          "#0D0B07",
+          "#24211C",
+          "#403D36",
+          "#5F5A51",
+          "#7F7A70",
+          "#A29E95",
+          "#C7C4BC",
+          "#F1EEE8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "cover": {
+        "displayName": "Cover",
+        "purpose": "The book's name on the pasted cover label."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Index title and recipe name; the recipe name carries a red-pen underline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Chapter headings; ingredients and method headings."
+      },
+      "heat": {
+        "displayName": "Oven Heat",
+        "purpose": "Oven temperature, circled in red pen."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Index entries, ingredients, steps; one line per 34px ruled line."
+      },
+      "note": {
+        "displayName": "Note",
+        "purpose": "Sticky-note text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Page numbers, source, footer link; 14px floor."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pasted-label",
+        "value": "0 2px 0 rgba(0,0,0,.08), 0 12px 22px -12px rgba(0,0,0,.6)",
+        "purpose": "Cover label."
+      },
+      {
+        "name": "sticky-note",
+        "value": "0 1px 1px rgba(60,40,10,.15), 0 10px 14px -10px rgba(60,40,10,.45)",
+        "purpose": "Taped note."
+      },
+      {
+        "name": "tab",
+        "value": "-2px 2px 4px rgba(0,0,0,.15)",
+        "purpose": "Chapter tabs."
+      },
+      {
+        "name": "turning-page",
+        "value": "8px 0 18px -6px rgba(0,0,0,.35)",
+        "purpose": "Page on top during a turn."
+      },
+      {
+        "name": "book-on-desk",
+        "value": "0 30px 60px -20px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.25)",
+        "purpose": "Wide screens only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.23, 1, .32, 1)",
+        "purpose": "Every transition and the page turn."
+      },
+      {
+        "name": "page-turn",
+        "value": "360ms",
+        "purpose": "Page turn settle: translate + opacity only, follows the finger; commits past 1/3 width or a flick over 0.55px/ms; never above 420ms."
+      },
+      {
+        "name": "cover-open",
+        "value": "420ms",
+        "purpose": "rotateY(-100deg) + fade around the right edge; the only animation that runs by itself."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "200ms opacity",
+        "purpose": "Cross-fade replaces the page turn; cover opening becomes a 220ms fade."
+      },
+      {
+        "name": "press",
+        "value": "120-160ms scale(.92-.99)",
+        "purpose": "Buttons and rows shrink slightly on press; tabs slide in 4px."
+      },
+      {
+        "name": "mark",
+        "value": "200ms ease",
+        "purpose": "Strike-through and colour change when a line is marked."
+      },
+      {
+        "name": "nudge",
+        "value": "650ms, once",
+        "purpose": "Yellow blink on the step to mark when a later step is tapped."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "book",
+        "value": "430px max page width"
+      },
+      {
+        "name": "desk",
+        "value": "min-width 700px and min-height 600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Cover Label",
+      "kind": "custom",
+      "refersTo": "cover-label",
+      "description": "The pasted, ruled cream label on the cardboard cover; press shrinks it.",
+      "html": "<button class=\"ds-cover\"><div class=\"ds-label\"><div class=\"ds-label-big\">ספר המתכונים<br>של אלכס</div></div></button>",
+      "css": ".ds-cover{display:grid;place-items:center;width:320px;height:300px;border:0;cursor:pointer;background:var(--nb-cover,#4B6B7B);box-shadow:inset -14px 0 18px -10px rgba(0,0,0,.45)} .ds-label{direction:rtl;width:72%;background:var(--nb-label,#F3EAD3);padding:22px 20px 20px;transform:rotate(-1.2deg);position:relative;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 12px 22px -12px rgba(0,0,0,.6);background-image:repeating-linear-gradient(to bottom,transparent 0 37px,#C8D5DD 37px 38px);background-position:0 18px;transition:transform 140ms cubic-bezier(.23,1,.32,1)} .ds-label::before{content:'';position:absolute;inset:6px;border:1.5px solid #B4473A;opacity:.5;border-radius:2px} .ds-cover:active .ds-label{transform:rotate(-1.2deg) scale(.97)} .ds-cover:focus-visible{outline:2px dashed #F3EAD3;outline-offset:-14px} .ds-label-small{font:400 14px/38px Ink,system-ui,sans-serif;color:#5E594F;text-align:center} .ds-label-big{font:700 40px/45px Hand,Ink,system-ui,sans-serif;color:#25344F;text-align:center}"
+    },
+    {
+      "name": "Chapter Tab",
+      "kind": "nav",
+      "refersTo": "chapter-tab",
+      "description": "Vertical coloured tab on the page edge that jumps to a chapter.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" style=\"background:#5E7A4F\">סלטים</button><button class=\"ds-tab\" style=\"background:#A9524A\">מרקים</button></div>",
+      "css": ".ds-tabs{display:flex;flex-direction:column;gap:6px;align-items:flex-end} .ds-tab{width:22px;height:58px;border:0;padding:0;cursor:pointer;border-radius:6px 0 0 6px;writing-mode:vertical-rl;color:#fff;font:600 12px Ink,system-ui,sans-serif;box-shadow:-2px 2px 4px rgba(0,0,0,.15);transform:translateX(4px);transition:transform 160ms cubic-bezier(.23,1,.32,1)} .ds-tab:active{transform:translateX(0)} .ds-tab:focus-visible{outline:2px dashed #25344F;outline-offset:2px}"
+    },
+    {
+      "name": "Index Entry",
+      "kind": "custom",
+      "refersTo": "toc-entry",
+      "description": "Recipe name, dotted ruled-blue leader, pencil page number.",
+      "html": "<a class=\"ds-entry\" href=\"#\"><span>סלט קייל מושלם</span><span class=\"ds-dots\"></span><span class=\"ds-p\">1</span></a>",
+      "css": ".ds-entry{direction:rtl;display:flex;align-items:baseline;gap:8px;min-height:34px;line-height:34px;width:300px;color:#25344F;text-decoration:none;font:400 18px/34px Ink,system-ui,sans-serif;background:#F1E6CC;transition:transform 120ms cubic-bezier(.23,1,.32,1)} .ds-entry:active{transform:scale(.985)} .ds-entry:focus-visible{outline:2px dashed #B4473A;outline-offset:3px} .ds-dots{flex:1;min-width:20px;border-bottom:2px dotted #C8D5DD;transform:translateY(-6px)} .ds-p{color:#5E594F;font-size:15px;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Recipe Title and Oven Heat",
+      "kind": "custom",
+      "refersTo": "oven-heat",
+      "description": "The name with its red-pen underline, and the oven heat circled in red pen: what the eye reads first.",
+      "html": "<div class=\"ds-rt\"><h1 class=\"ds-title\">קיש בצלים</h1><span class=\"ds-heat\"><svg class=\"ds-heat-ring\" viewBox=\"0 0 100 50\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M50 3 C80 2 97 12 97 25 C97 40 75 48 48 47 C20 46 3 38 4 24 C5 11 24 4 56 5\"/></svg><bdi>180°</bdi></span></div>",
+      "css": ".ds-rt{direction:rtl;background:#F1E6CC;padding:8px 16px} .ds-title{margin:0;font:700 46px/51px Hand,Ink,system-ui,sans-serif;letter-spacing:.5px;color:#25344F;text-decoration:underline;text-decoration-color:#B4473A;text-decoration-thickness:2px;text-underline-offset:4px} .ds-heat{position:relative;display:inline-block;padding:0 10px;font:700 30px/51px Ink,system-ui,sans-serif;color:#25344F} .ds-heat bdi{position:relative;z-index:1} .ds-heat-ring{position:absolute;inset:0 -12px;width:calc(100% + 24px);height:100%;overflow:visible} .ds-heat-ring path{fill:none;stroke:#B4473A;stroke-width:1.8;stroke-linecap:round}"
+    },
+    {
+      "name": "Sticky Note",
+      "kind": "card",
+      "refersTo": "sticky-note",
+      "description": "Taped yellow note for the loud remark on a recipe.",
+      "html": "<div class=\"ds-note\"><b>שימו לב</b>לא לשכוח לחמם את התנור מראש.</div>",
+      "css": ".ds-note{direction:rtl;position:relative;max-width:280px;margin:16px;padding:16px 16px 14px;background:#E9C46A;background-image:linear-gradient(to bottom,rgba(255,255,255,.18),rgba(0,0,0,.03));color:#25344F;font:400 17px/26px Ink,system-ui,sans-serif;transform:rotate(-1.4deg);box-shadow:0 1px 1px rgba(60,40,10,.15),0 10px 14px -10px rgba(60,40,10,.45)} .ds-note::before{content:'';position:absolute;top:-11px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(3deg);background:rgba(255,255,255,.55)} .ds-note b{display:block;font:700 24px/24px Hand,Ink,system-ui,sans-serif;margin-bottom:4px}"
+    },
+    {
+      "name": "Step Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Ordered step: red ringed numeral, tap the line to strike it in red; the current step carries a yellow highlighter.",
+      "html": "<ol class=\"ds-steps\"><li class=\"ds-row ds-done\"><span class=\"ds-num\">1</span><span class=\"ds-t\">מבשלים את העדשים</span></li><li class=\"ds-row ds-current\" tabindex=\"0\"><span class=\"ds-num\">2</span><span class=\"ds-t\">מחממים תנור ל-200</span></li></ol>",
+      "css": ".ds-steps{direction:rtl;list-style:none;margin:0;padding:12px;background:#F1E6CC;width:300px} .ds-row{display:flex;gap:10px;align-items:flex-start;min-height:34px;line-height:34px;cursor:pointer;color:#25344F;font:400 18px/34px Ink,system-ui,sans-serif;transition:color 200ms ease} .ds-row:active{transform:scale(.99)} .ds-row:focus-visible{outline:2px dashed #B4473A;outline-offset:3px;border-radius:4px} .ds-t{flex:1;text-decoration-line:line-through;text-decoration-color:transparent;text-decoration-thickness:2px;text-decoration-skip-ink:none;transition:text-decoration-color 200ms ease} .ds-done{color:#5E594F} .ds-done .ds-t{text-decoration-color:#B4473A} .ds-current .ds-t{text-decoration-line:underline;text-decoration-color:rgba(233,196,106,.75);text-decoration-thickness:.5em;text-underline-offset:-.32em} .ds-num{position:relative;flex:none;width:28px;height:28px;margin-top:3px;display:grid;place-items:center;font:700 24px/1 Hand,Ink,system-ui,sans-serif;color:#B4473A} .ds-num::before{content:'';position:absolute;inset:-1px;border:1.6px solid #B4473A;border-radius:52% 48% 55% 45%/50% 55% 45% 50%;opacity:.8}"
+    },
+    {
+      "name": "Ruled Field",
+      "kind": "input",
+      "refersTo": "ruled-field",
+      "description": "A text field that is only a pencil underline; it turns red pen on focus.",
+      "html": "<input class=\"ds-field\" placeholder=\"הדביקי קישור למתכון\">",
+      "css": ".ds-field{direction:rtl;width:260px;height:44px;padding:0 2px 2px;font:400 16px Ink,system-ui,sans-serif;color:#25344F;background:transparent;border:0;border-bottom:1.5px solid #5E594F;border-radius:0;-webkit-appearance:none;appearance:none} .ds-field::placeholder{color:#5E594F} .ds-field:focus{outline:none;border-bottom-color:#B4473A}"
+    },
+    {
+      "name": "Pen Button",
+      "kind": "button",
+      "refersTo": "pen-button",
+      "description": "Hand-outlined ink button for the link form; quiet variant in pencil.",
+      "html": "<button class=\"ds-pen\">שמירה</button> <button class=\"ds-pen ds-quiet\">ביטול</button>",
+      "css": ".ds-pen{min-height:44px;min-width:76px;padding:0 16px;cursor:pointer;font:600 17px Ink,system-ui,sans-serif;color:#25344F;background:rgba(241,230,204,.6);border:1.8px solid #25344F;border-radius:18px 14px 20px 12px/14px 20px 12px 18px;transition:transform 120ms cubic-bezier(.23,1,.32,1)} .ds-pen:active{transform:scale(.95)} .ds-pen:disabled{opacity:.55;cursor:default} .ds-pen:focus-visible{outline:2px dashed #B4473A;outline-offset:2px} .ds-quiet{border-color:#5E594F;color:#5E594F;font-weight:400}"
+    },
+    {
+      "name": "Footer",
+      "kind": "nav",
+      "refersTo": "footer-arrow",
+      "description": "Arrows only, page number in pencil, and a link back to the index.",
+      "html": "<nav class=\"ds-foot\"><button class=\"ds-arrow\" aria-label=\"הבא\"><svg viewBox=\"0 0 24 24\"><path d=\"M15 6l-6 6 6 6\"/></svg></button><span class=\"ds-pg\">עמ׳ 5</span><a class=\"ds-home\" href=\"#\">תוכן העניינים</a><button class=\"ds-arrow\" aria-label=\"הקודם\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 6l6 6-6 6\"/></svg></button></nav>",
+      "css": ".ds-foot{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:8px;width:340px;height:68px;padding:0 14px;background:#F1E6CC;font:400 15px Ink,system-ui,sans-serif} .ds-arrow{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:none;cursor:pointer;color:#25344F;transition:transform 140ms cubic-bezier(.23,1,.32,1)} .ds-arrow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round} .ds-arrow:active{transform:scale(.92)} .ds-arrow:focus-visible,.ds-home:focus-visible{outline:2px dashed #B4473A;outline-offset:2px} .ds-pg{color:#5E594F;margin-inline-start:auto} .ds-home{min-height:44px;display:inline-flex;align-items:center;padding:0 10px;margin-inline-end:auto;color:#25344F;text-decoration:underline;text-decoration-color:#C8D5DD;text-underline-offset:5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Grandma's Recipe Notebook",
+    "overview": "The book is one paper notebook, one phone page wide, lying open on a dark desk. A blue cardboard cover with a pasted, ruled cream label opens onto cream paper ruled in pale blue with a red margin line down the right edge (the Hebrew start side). Titles are written by hand in Amatic (\"Hand\"); the recipe text is in a rounded handwriting-like print, Playpen Sans Hebrew (\"Ink\"). Everything that marks the page is a pen or a pencil: red-pen rings around the oven heat and step numbers, a red underline under the recipe name, a red strike-through when a line is done, pencil-grey for anything secondary, a yellow sticky note taped on for the loud remark, and coloured chapter tabs sticking out of the page edge.\n\nThe world is warm and alive but never a relic. Paper grain, a faint stain and a crease sit under the text and never reduce contrast. Every text passes WCAG AA; the mockup's colours were darkened where they did not. The page is read at arm's length with wet fingers, so hierarchy beats decoration: the recipe name and the circled oven heat are what the eye reads first, notes are loud, sources and page numbers are quiet. Recipe text is always shown verbatim from Alex's sheet.\n\nConfirmed rejection: \"simplistic boxes\" (Alex's words when she chose this world over a card-based alternative). Nothing on the paper is a bordered card, a filled chip or a system form control.",
+    "keyCharacteristics": [
+      "Hebrew RTL throughout; the book is one page, max 430px, centred on a dark desk on wide screens.",
+      "Everything sits on a 34px ruled-line rhythm; headings take one and a half lines.",
+      "Marks are pen strokes (rings, underlines, strike-throughs), never boxes or fills.",
+      "Two faces only: Hand for names and headings, Ink for everything read.",
+      "Motion is physical and small: pages slide under the finger, buttons give slightly on press."
+    ],
+    "rules": [
+      {
+        "name": "The Pen Not Paint Rule",
+        "body": "Red is a pen stroke, never a filled surface. Red text below large size uses Red Pen for Small Text (#A23E32), never #B4473A.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legible Notebook Rule",
+        "body": "No ageing effect, stain, crease or tint may take any text below WCAG AA. When the mockup and AA disagree, the colour is darkened.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Hands Rule",
+        "body": "Hand is for names and headings only, at 24px and above; Ink carries every line that is read. No third face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Objects Rule",
+        "body": "A shadow means an object: a label, a note, a tab, a lifted page. Text, lists and controls on the paper never get one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** place every text line on the 34px ruled line; headings take 51px (one and a half lines).",
+      "**Do** mark state with pen strokes: red rings, red underline, red strike-through, yellow highlighter.",
+      "**Do** keep the recipe name and the red-ringed oven heat as the first things on a recipe page.",
+      "**Do** use Pencil Grey (#5E594F) for anything secondary, and Red Pen for Small Text (#A23E32) for red text under large size.",
+      "**Do** give every control a 44px touch target and a slight press response (scale 0.92 to 0.99, or a tab sliding in).",
+      "**Do** keep page turns to translate and opacity, under 420ms, with a cross-fade under reduced motion.",
+      "**Do** show recipe text verbatim from the sheet; missing data appears as missing, in pencil."
+    ],
+    "donts": [
+      "**Don't** draw visible tick boxes; the line itself is the target.",
+      "**Don't** put content in bordered cards, filled chips or boxed form fields (\"simplistic boxes\").",
+      "**Don't** fill surfaces with red pen.",
+      "**Don't** add a third typeface, or set Hand below 24px.",
+      "**Don't** let any texture, stain or tint take text below WCAG AA.",
+      "**Don't** add animations that run by themselves; the cover opening is the only one.",
+      "**Don't** add text buttons to the footer; it is arrows, page number and the link to the index."
+    ]
+  }
+}

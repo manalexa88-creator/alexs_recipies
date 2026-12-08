@@ -1,7 +1,7 @@
 /* Keeps the app (and its fonts) on the phone so it opens without internet.
    The recipes themselves are NOT cached here: app.js fetches them fresh on every
    open and keeps the last good copy in localStorage. */
-const CACHE = 'alex-recipes-v2';
+const CACHE = 'alex-recipes-v3';
 const SHELL = [
   './',
   'index.html',
@@ -13,6 +13,10 @@ const SHELL = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'fonts/amatic-sc-700-hebrew.woff2',
+  'fonts/amatic-sc-700-latin.woff2',
+  'fonts/playpen-sans-hebrew-var-hebrew.woff2',
+  'fonts/playpen-sans-hebrew-var-latin.woff2',
 ];
 
 self.addEventListener('install', function (e) {

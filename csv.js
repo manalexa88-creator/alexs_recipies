@@ -79,7 +79,7 @@
     return out;
   }
 
-  // Chapters in the fixed order, sheet order inside each, "שונות" last, empty chapters dropped.
+  // Chapters in the fixed order, alphabetical inside each, "שונות" last, empty chapters dropped.
   function toChapters(recipes) {
     const known = CHAPTERS.map(function (c) { return { title: c.title, type: c.type, recipes: [] }; });
     const other = { title: OTHER_TITLE, type: null, recipes: [] };
@@ -87,7 +87,10 @@
       const ch = known.find(function (c) { return c.type === rec.type; }) || other;
       ch.recipes.push(rec);
     });
-    return known.concat([other]).filter(function (c) { return c.recipes.length; });
+    // inside each chapter: alphabetical by name (Hebrew collation), Alex's decision of 8.12.2026
+    const byName = function (a, b) { return a.name.localeCompare(b.name, 'he'); };
+    return known.concat([other]).filter(function (c) { return c.recipes.length; })
+      .map(function (c) { c.recipes.sort(byName); return c; });
   }
 
   // True when the first row looks like the sheet's header row (guards against saving an error page).

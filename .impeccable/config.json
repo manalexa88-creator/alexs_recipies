@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "design/mockup-impeccable.html"
+        ],
+        "createdAt": "2026-12-08T09:59:51.234Z",
+        "reason": "Alex's brief pins a notebook page: the repeating gradient is the ruled paper lines, not decoration"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockup-impeccable.html"
+        ],
+        "createdAt": "2026-12-08T09:59:51.246Z",
+        "reason": "Alex's brief pins a notebook: the flagged nesting is a paper page holding a sticky note and a pasted cover label"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-08T12:16:36.866Z",
+        "reason": "Alex's brief pins a notebook and she chose mockup A: the repeating gradient is the ruled lines of the pasted cover label"
+      }
+    ]
+  }
+}

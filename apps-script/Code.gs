@@ -5,7 +5,8 @@
     - הקוד הסודי לא נכון;
     - הקישור לא מתחיל ב־http:// או https://;
     - לא נמצאה בדיוק שורה אחת עם שם המתכון;
-    - יש למתכון אופן הכנה (עמודה K), או שכבר יש לו קישור (עמודה L).
+    - יש למתכון אופן הכנה (עמודה K);
+    - כבר יש בעמודה L קישור, והוא לא הקישור שהאפליקציה מבקשת להחליף ("החלפה" בודקת את הקישור הקודם).
   הקוד הסודי נשמר בהגדרות הסקריפט (Script Properties) בשם TOKEN. הוא לא נשמר כאן.
 */
 const SHEET_GID = 1026030611; // הלשונית "מתכונים"
@@ -35,7 +36,9 @@ function doPost(e) {
       }
       if (rows.length !== 1) return reply({ ok: false, error: 'name' });
       const row = values[rows[0]];
-      if (String(row[10]).trim() || String(row[11]).trim()) return reply({ ok: false, error: 'taken' });
+      const previous = String(body.previous || '').trim();
+      const current = String(row[11]).trim();
+      if (String(row[10]).trim() || current !== previous) return reply({ ok: false, error: 'taken' });
       sheet.getRange(rows[0] + 1, 12).setValue(link); // עמודה L
     } finally {
       lock.releaseLock();

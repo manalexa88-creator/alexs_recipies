@@ -15,8 +15,8 @@
     original: 'למתכון המקורי',
     clear: 'נקה סימונים',
     toc: 'תוכן העניינים',
-    prev: 'הקודם',
-    next: 'הבא',
+    prev: 'הדף הקודם',
+    next: 'הדף הבא',
     retry: 'נסה שוב',
     loadError: 'לא הצלחתי לטעון את המתכונים. בדקי את החיבור ונסי שוב',
     attach: 'שיוך קישור למתכון',
@@ -104,30 +104,34 @@
   function pendingLinks() {
     try { return JSON.parse(storeGet('links') || '{}') || {}; } catch (e) { return {}; }
   }
+  // A pending entry is { link, previous }. Until the published sheet shows the new link the app uses it;
+  // once the sheet shows it, or shows anything else, the sheet decides (brief 21).
   function mergePendingLinks(recipes) {
     const pending = pendingLinks();
     let changed = false;
     recipes.forEach(function (r) {
-      if (!pending[r.name]) return;
-      if (r.link) { delete pending[r.name]; changed = true; }
-      else r.link = pending[r.name];
+      let e = pending[r.name];
+      if (!e) return;
+      if (typeof e === 'string') e = { link: e, previous: '' };
+      if (r.link === (e.previous || '')) { r.link = e.link; return; }   // sheet not updated yet
+      delete pending[r.name]; changed = true;                          // sheet caught up, or the sheet says otherwise
     });
     if (changed) storeSet('links', JSON.stringify(pending));
   }
 
-  async function saveLink(recipe, link, token) {
+  async function saveLink(recipe, link, token, previous) {
     if (navigator.onLine === false) return 'offline';
     let res;
     try {
       // text/plain keeps this a "simple" request, which Apps Script accepts from another site
       res = await fetch(CONFIG.saveUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ token: token, name: recipe.name, link: link }) });
+        body: JSON.stringify({ token: token, name: recipe.name, link: link, previous: previous || '' }) });
     } catch (e) { return 'offline'; }
     let data = null;
     try { data = await res.json(); } catch (e) { return 'server'; }
     if (!data || !data.ok) return (data && data.error) || 'server';
     const pending = pendingLinks();
-    pending[recipe.name] = link;
+    pending[recipe.name] = { link: link, previous: previous || '' };
     storeSet('links', JSON.stringify(pending));
     recipe.link = link;
     return 'ok';
@@ -219,29 +223,29 @@
     return state.staleDate !== null ? h('p', { class: 'stale', text: TEXT.stale(state.staleDate) }) : null;
   }
 
+  // Mockup A's cover: a cardboard notebook with a pasted label; a tap anywhere opens it.
   function coverPage() {
-    return h('section', { class: 'page cover' }, [
-      h('div', { class: 'cover-inner' }, [
-        h('div', { class: 'cover-ornament', 'aria-hidden': 'true' }),
-        h('h1', { class: 'cover-title', text: TEXT.title }),
-        h('div', { class: 'cover-ornament', 'aria-hidden': 'true' }),
-        h('button', { class: 'btn btn-cover', type: 'button', text: TEXT.toc, onclick: function () { go('#toc'); } }),
+    return h('section', { class: 'page cover', 'aria-label': 'כריכה' }, [
+      h('div', { class: 'board', 'aria-hidden': 'true' }),
+      h('div', { class: 'spine', 'aria-hidden': 'true' }),
+      h('button', { class: 'open', type: 'button', 'aria-label': 'פתיחת ' + TEXT.title, onclick: function () { go('#toc'); } }, [
+        h('div', { class: 'label' }, [
+          h('div', { class: 'small', text: 'מחברת מתכונים' }),
+          h('h1', { class: 'big' }, ['ספר המתכונים', h('br'), 'של אלכס']),
+        ]),
       ]),
     ]);
   }
 
+  // Loading: a blank notebook page, nothing moving (only the cover animates by itself)
   function loadingPage() {
-    return h('section', { class: 'page' }, [
-      h('div', { class: 'page-scroll center' }, [h('div', { class: 'spinner', role: 'status', 'aria-label': 'טוען' })]),
-    ]);
+    return notebookPage('loading', 'טוען', [h('p', { class: 'nb-status', role: 'status', 'aria-label': 'טוען' })]);
   }
 
   function errorPage() {
-    return h('section', { class: 'page' }, [
-      h('div', { class: 'page-scroll center' }, [
-        h('p', { class: 'error-text', text: TEXT.loadError }),
-        h('button', { class: 'btn btn-primary', type: 'button', text: TEXT.retry, onclick: retry }),
-      ]),
+    return notebookPage('error', TEXT.retry, [
+      h('p', { class: 'error-text', text: TEXT.loadError }),
+      h('button', { class: 'pen-btn', type: 'button', text: TEXT.retry, onclick: retry }),
     ]);
   }
 
@@ -257,9 +261,23 @@
     return hay.indexOf(q) !== -1;
   }
 
+  // chapter colours: the small coloured mark and the side tab of each chapter (tokens in styles.css)
+  const CHAPTER_TONE = { 'סלטים': 'salad', 'מנות ראשונות': 'first', 'מנות חמות': 'hot', 'ירקות בתנור': 'oven', 'מרקים': 'soup', 'קינוחים': 'dessert', 'שונות': 'other' };
+  const CHAPTER_TAB = { 'סלטים': 'סלטים', 'מנות ראשונות': 'ראשונות', 'מנות חמות': 'חמות', 'ירקות בתנור': 'תנור', 'מרקים': 'מרקים', 'קינוחים': 'קינוחים', 'שונות': 'שונות' };
+
+  // A notebook page: paper, ruled lines with a red margin, and the content scrolling on the lines.
+  function notebookPage(cls, label, content, extras) {
+    const scroller = h('div', { class: 'page-scroll nb-scroll' }, content);
+    const page = h('section', { class: 'page nb ' + cls, 'aria-label': label }, [h('div', { class: 'paper', 'aria-hidden': 'true' }), scroller].concat(extras || []));
+    page._scroller = scroller;
+    return page;
+  }
+
+  // Mockup A's index: handwritten chapters with a coloured mark, dotted leaders to the page number, side tabs.
   function tocPage() {
     const list = h('div', { class: 'toc-list' });
     const empty = h('p', { class: 'toc-empty', hidden: true, text: 'לא נמצאו מתכונים' });
+    const sections = {};
 
     function fill() {
       list.textContent = '';
@@ -269,48 +287,77 @@
         const items = ch.recipes.filter(function (r) { return matches(r, q); });
         if (!items.length) return;
         shown += items.length;
-        list.appendChild(h('section', { class: 'chapter' }, [
-          h('h2', { class: 'chapter-title', text: ch.title }),
+        const sec = h('section', { class: 'chapter' }, [
+          h('h2', { class: 'chap chapter-title' }, [h('i', { class: 'tone-' + CHAPTER_TONE[ch.title], 'aria-hidden': 'true' }), ch.title]),
           h('ol', { class: 'chapter-list' }, items.map(function (r) {
             const idx = state.flat.indexOf(r);
-            return h('li', null, [h('a', { class: 'toc-link', href: '#r/' + idx, text: r.name })]);
+            const missing = !r.ingredients.length && !r.steps.length;
+            return h('li', null, [h('a', { class: 'entry toc-link' + (missing ? ' miss' : ''), href: '#r/' + idx }, [
+              h('span', { class: 'n', text: r.name }),
+              h('span', { class: 'dots', 'aria-hidden': 'true' }),
+              h('span', { class: 'p', 'aria-label': 'עמוד ' + (idx + 1), text: String(idx + 1) }),
+            ])]);
           })),
-        ]));
+        ]);
+        sections[ch.title] = sec;
+        list.appendChild(sec);
       });
       empty.hidden = shown > 0;
     }
 
     const input = h('input', {
-      class: 'search', type: 'search', dir: 'auto', placeholder: 'חיפוש', 'aria-label': 'חיפוש לפי שם מתכון או מרכיב',
+      type: 'search', dir: 'auto', placeholder: 'מה מבשלים היום?', 'aria-label': 'חיפוש לפי שם מתכון או מרכיב',
       autocomplete: 'off', enterkeyhint: 'search',
       oninput: function (e) { state.query = e.target.value; fill(); },
     });
     input.value = state.query;
     fill();
 
-    const scroller = h('div', { class: 'page-scroll' }, [
+    const tabs = h('nav', { class: 'tabs', 'aria-label': 'פרקים' }, state.chapters.map(function (ch) {
+      return h('button', { type: 'button', class: 'tone-' + CHAPTER_TONE[ch.title], 'aria-label': ch.title, text: CHAPTER_TAB[ch.title] || ch.title,
+        onclick: function () {
+          if (state.query) { state.query = ''; input.value = ''; fill(); }
+          const sec = sections[ch.title];
+          if (sec) page._scroller.scrollTop = sec.offsetTop - 8;
+        } });
+    }));
+
+    const page = notebookPage('toc', TEXT.toc, [
       h('header', { class: 'toc-head' }, [
-        h('h1', { class: 'toc-title', text: TEXT.title }),
-        h('h2', { class: 'toc-sub', text: TEXT.toc }),
+        h('h1', { class: 'idx-title', text: TEXT.toc }),
         staleLine(),
-        input,
+        h('label', { class: 'search' }, [input]),
       ]),
       list, empty,
-    ]);
+    ], [tabs]);
+    const scroller = page._scroller;
     scroller.addEventListener('scroll', function () { state.tocScroll = scroller.scrollTop; }, { passive: true });
     requestAnimationFrame(function () { scroller.scrollTop = state.tocScroll; });
-    return h('section', { class: 'page toc' }, [scroller]);
+    return page;
   }
 
+  // Mockup A: "חיפוש בגוגל" circled in pencil, like a note to self
   function googleButton(recipe) {
     const url = 'https://www.google.com/search?q=' + encodeURIComponent(recipe.name + ' מתכון');
-    return h('a', { class: 'btn btn-secondary', href: url, target: '_blank', rel: 'noopener', text: TEXT.google });
+    return h('a', { class: 'gsearch', href: url, target: '_blank', rel: 'noopener' }, [TEXT.google, ring('gsearch-ring')]);
   }
 
+  // hand-drawn pen marks (SVG) used across the notebook
+  function penSvg(cls, viewBox, d) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', viewBox); svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', cls);
+    const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.appendChild(p);
+    return svg;
+  }
+  function ring(cls) { return penSvg(cls, '0 0 100 40', 'M88 9 C 70 0, 20 1, 8 14 C -2 27, 30 39, 62 37 C 92 34, 100 18, 80 6'); }
+  function underline() { return penSvg('title-line', '0 0 200 10', 'M2 6 C 50 2, 90 9, 140 5 S 185 3, 198 6'); }
+
   const ICONS = {
-    'arrow-right': 'M5 12h14M13 6l6 6-6 6',
-    'arrow-left': 'M19 12H5M11 6l-6 6 6 6',
-    external: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    'arrow-right': 'M9 5l7 7-7 7',
+    'arrow-left': 'M15 5l-7 7 7 7',
+    link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2',
   };
   function icon(name) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -324,36 +371,27 @@
     return svg;
   }
 
-  // Steps are marked in order: a step can be marked only after the one before it,
-  // and only the last marked step can be unmarked.
-  function stepAllowed(checks, i, wantChecked) {
-    const marked = function (n) { return checks.steps.indexOf(n) !== -1; };
-    return wantChecked ? (i === 0 || marked(i - 1)) : !marked(i + 1);
-  }
+  // Steps (brief 20): only the first unmarked step can be marked; unmarking a step also unmarks every later one.
+  function doneSteps(checks) { let n = 0; while (checks.steps.indexOf(n) !== -1) n++; return n; }
 
-  // "Attach a link" for a recipe without steps: writes it to column L of the sheet (forever).
+  // Brief 21: on a recipe without steps, a field to paste a link and "שמירה". Once there is a link it shows
+  // by the title and "החלפה" reopens the field. Saved to column L of the sheet (Apps Script).
   function linkForm(r) {
-    if (!CONFIG.saveUrl || r.link) return null;
+    if (!CONFIG.saveUrl) return null;
     const msg = h('p', { class: 'form-msg', role: 'status' });
-    const linkIn = h('input', { type: 'url', class: 'field', dir: 'ltr', inputmode: 'url', autocomplete: 'off',
+    const linkIn = h('input', { type: 'url', class: 'nb-field', dir: 'ltr', inputmode: 'url', autocomplete: 'off',
       placeholder: TEXT.linkPlaceholder, 'aria-label': TEXT.linkLabel });
-    const codeIn = h('input', { type: 'password', class: 'field', autocomplete: 'off',
+    const codeIn = h('input', { type: 'password', class: 'nb-field', autocomplete: 'off',
       placeholder: TEXT.codeLabel, 'aria-label': TEXT.codeLabel });
     codeIn.hidden = !!storeGet('token');
-    const saveBtn = h('button', { class: 'btn btn-primary', type: 'submit', text: TEXT.save });
-    let openBtn;
-    const form = h('form', { class: 'link-fields', hidden: true, novalidate: true }, [
-      linkIn, codeIn, msg,
-      h('div', { class: 'form-actions' }, [
-        saveBtn,
-        h('button', { class: 'btn btn-secondary', type: 'button', text: TEXT.cancel, onclick: function () {
-          form.hidden = true; openBtn.hidden = false; msg.textContent = '';
-        } }),
-      ]),
+    const saveBtn = h('button', { class: 'pen-btn', type: 'submit', text: TEXT.save });
+    const form = h('form', { class: 'link-fields', novalidate: true }, [
+      h('div', { class: 'link-row' }, [linkIn, saveBtn]), codeIn, msg,
     ]);
-    openBtn = h('button', { class: 'btn btn-secondary', type: 'button', text: TEXT.attach, onclick: function () {
-      form.hidden = false; openBtn.hidden = true; linkIn.focus();
+    const replaceBtn = h('button', { class: 'pen-btn quiet', type: 'button', text: 'החלפה', onclick: function () {
+      form.hidden = false; replaceBtn.hidden = true; linkIn.value = r.link || ''; linkIn.focus(); linkIn.select();
     } });
+    if (r.link) form.hidden = true; else replaceBtn.hidden = true;
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       msg.textContent = '';
@@ -362,158 +400,227 @@
       const token = storeGet('token') || codeIn.value.trim();
       if (!token) { codeIn.hidden = false; msg.textContent = TEXT.saveErr.token; codeIn.focus(); return; }
       saveBtn.disabled = true; saveBtn.textContent = TEXT.saving;
-      const result = await saveLink(r, link, token);
+      const result = await saveLink(r, link, token, r.link || '');
       saveBtn.disabled = false; saveBtn.textContent = TEXT.save;
       if (result === 'ok') { storeSet('token', token); route(null); return; }
       if (result === 'token') { storeDel('token'); codeIn.value = ''; codeIn.hidden = false; }
       msg.textContent = TEXT.saveErr[result] || TEXT.saveErr.server;
     });
-    return h('div', { class: 'link-form' }, [openBtn, form]);
+    return h('div', { class: 'link-form' }, [replaceBtn, form]);
   }
 
+  // Mockup A's recipe page: handwritten title with a red underline, the oven heat circled in red pen,
+  // a taped sticky note, ingredients and numbered steps on the ruled lines.
   function recipePage(index) {
     const r = state.flat[index];
-    const checks = loadChecks(r);
     const hasIng = r.ingredients.length > 0;
     const hasSteps = r.steps.length > 0;
-    let clearBtn = null;
 
-    function checkbox(list, i) {
-      const input = h('input', { type: 'checkbox', class: 'check-input' });
-      input.checked = checks[list].indexOf(i) !== -1;
-      input.addEventListener('change', function () {
-        Object.assign(checks, loadChecks(r)); // picks up a 24h reset that happened while the page was open
-        const arr = checks[list];
-        const at = arr.indexOf(i);
-        if (list === 'steps' && !stepAllowed(checks, i, input.checked)) { input.checked = !input.checked; syncPage(); return; }
-        if (input.checked && at === -1) arr.push(i);
-        if (!input.checked && at !== -1) arr.splice(at, 1);
-        saveChecks(r, checks);
-        syncPage();
-      });
-      return input;
+    function row(list, i, content, extraCls) {
+      const input = h('input', { type: 'checkbox', class: 'nb-box' });
+      input.dataset.list = list; input.dataset.i = i;
+      input.addEventListener('change', function () { tick(list, i, input); });
+      return h('li', null, [h('label', { class: 'row ' + (extraCls || '') }, [input].concat(content))]);
     }
 
-    const page = h('section', { class: 'page recipe' });
+    function tick(list, i, input) {
+      const checks = loadChecks(r); // picks up a 24h reset that happened while the page was open
+      const arr = checks[list];
+      if (list === 'steps') {
+        const n = doneSteps(checks);
+        if (input.checked && i !== n) { input.checked = false; nudge(n); return; }      // too early: point at the right one
+        if (!input.checked) arr.splice(0, arr.length, ...arr.filter(function (k) { return k < i; })); // and every later step
+        else arr.push(i);
+      } else {
+        const at = arr.indexOf(i);
+        if (input.checked && at === -1) arr.push(i);
+        if (!input.checked && at !== -1) arr.splice(at, 1);
+      }
+      saveChecks(r, checks);
+      syncPage();
+    }
+
+    function nudge(n) {
+      const el = page.querySelector('.steps [data-i="' + n + '"]');
+      if (!el) return;
+      const rowEl = el.closest('.row');
+      rowEl.classList.remove('nudge'); void rowEl.offsetWidth; rowEl.classList.add('nudge');
+    }
 
     function syncPage() {
       const fresh = loadChecks(r);
-      page.querySelectorAll('[data-list]').forEach(function (inp) {
+      const n = doneSteps(fresh);
+      page.querySelectorAll('input.nb-box').forEach(function (inp) {
         const i = Number(inp.dataset.i);
-        inp.checked = fresh[inp.dataset.list].indexOf(i) !== -1;
-        if (inp.dataset.list === 'steps') {
-          // steps go in order: only the next step can be marked, only the last marked one can be unmarked
-          inp.disabled = !stepAllowed(fresh, i, !inp.checked);
-          inp.closest('.check').classList.toggle('locked', inp.disabled);
-        }
+        const on = fresh[inp.dataset.list].indexOf(i) !== -1;
+        inp.checked = on;
+        const rowEl = inp.closest('.row');
+        rowEl.classList.toggle('done', on);
+        if (inp.dataset.list === 'steps') rowEl.classList.toggle('current', i === n);
       });
       if (clearBtn) clearBtn.disabled = !fresh.ing.length && !fresh.steps.length;
     }
 
-    const tags = [];
-    if (r.heat) tags.push(h('span', { class: 'tag' }, ['חום תנור ', h('bdi', { text: r.heat + '°' })]));
-    if (r.time) tags.push(h('span', { class: 'tag' }, ['בתנור ', h('bdi', { text: r.time }), ' דקות']));
-    if (r.qty) tags.push(h('span', { class: 'tag' }, ['כמות: ', r.qty]));
+    const facts = [];
+    if (r.heat) facts.push(h('span', { class: 'heat', 'aria-label': 'חום תנור ' + r.heat + ' מעלות' }, [h('bdi', { text: r.heat + '°' }), ring('heat-ring')]));
+    if (r.time) facts.push(h('span', { class: 'fact' }, [h('b', { text: r.time }), ' דקות בתנור']));
+    if (r.qty) facts.push(h('span', { class: 'fact qty', text: r.qty }));
 
-    const body = [h('div', { class: 'title-row' }, [
-      h('h1', { class: 'recipe-title', text: r.name }),
-      r.link ? h('a', { class: 'btn btn-original', href: r.link, target: '_blank', rel: 'noopener' }, [TEXT.original, icon('external')]) : null,
-    ])];
-    if (tags.length) body.push(h('div', { class: 'tags' }, tags));
-    if (r.ahead) body.push(h('div', { class: 'note' }, [h('h3', { text: 'הכנה מראש' }), h('p', { text: r.ahead })]));
-    if (r.notes) body.push(h('div', { class: 'note' }, [h('h3', { text: 'הערות' }), h('p', { text: r.notes })]));
+    const body = [
+      staleLine(),
+      h('div', { class: 'title-row' }, [
+        h('h1', { class: 'title recipe-title' }, [h('span', { class: 'title-text', text: r.name }), underline()]),
+        r.link ? h('a', { class: 'linkicon', href: r.link, target: '_blank', rel: 'noopener', 'aria-label': TEXT.original, title: TEXT.original }, [icon('link')]) : null,
+      ]),
+    ];
+    if (facts.length) body.push(h('div', { class: 'facts' }, facts));
+    if (r.notes) body.push(h('div', { class: 'note' }, [h('b', { text: 'שימו לב' }), h('span', { class: 'note-text', text: r.notes })]));
+    if (r.ahead) body.push(h('p', { class: 'ahead' }, [h('span', { text: 'מכינים מראש: ' }), r.ahead]));
+
+    let clearBtn = null;
+    if (hasIng || hasSteps) {
+      clearBtn = h('button', { class: 'clear', type: 'button', text: TEXT.clear, onclick: function () {
+        storeDel(checksKey(r)); syncPage();
+      } });
+    }
 
     if (!hasIng && !hasSteps) {
       body.push(h('div', { class: 'missing' }, [h('p', { class: 'missing-text', text: TEXT.missing }), googleButton(r), linkForm(r)]));
     }
 
-    if (hasIng || hasSteps) {
-      clearBtn = h('button', { class: 'btn btn-small', type: 'button', text: TEXT.clear, onclick: function () {
-        storeDel(checksKey(r)); checks.first = null; checks.ing = []; checks.steps = []; syncPage();
-      } });
-    }
-
     if (hasIng) {
-      body.push(h('div', { class: 'section-head' }, [h('h2', { text: 'מרכיבים' }), clearBtn]));
-      body.push(h('ul', { class: 'ingredients' }, r.ingredients.map(function (item, i) {
-        if (item.header) return h('li', { class: 'part-title', text: item.text });
-        const cb = checkbox('ing', i); cb.dataset.list = 'ing'; cb.dataset.i = i;
-        return h('li', null, [h('label', { class: 'check' }, [cb, h('span', { class: 'check-text', text: item.text })])]);
+      body.push(h('h2', { class: 'h' }, ['מרכיבים', h('small', null, [clearBtn])]));
+      body.push(h('ul', { class: 'list ingredients' }, r.ingredients.map(function (item, i) {
+        if (item.header) return h('li', { class: 'sec part-title', text: item.text });
+        return row('ing', i, [h('span', { class: 't check-text', text: item.text })]);
       })));
     }
 
     if (hasSteps) {
-      body.push(h('div', { class: 'section-head' }, [h('h2', { text: 'אופן הכנה' }), hasIng ? null : clearBtn]));
-      body.push(h('ol', { class: 'steps' }, r.steps.map(function (text, i) {
-        const cb = checkbox('steps', i); cb.dataset.list = 'steps'; cb.dataset.i = i;
-        return h('li', null, [h('label', { class: 'check' }, [cb, h('span', { class: 'step-num', text: String(i + 1) }), h('span', { class: 'check-text', text: text })])]);
+      body.push(h('h2', { class: 'h' }, ['אופן הכנה', hasIng ? null : h('small', null, [clearBtn])]));
+      body.push(h('ol', { class: 'list steps' }, r.steps.map(function (text, i) {
+        return row('steps', i, [h('span', { class: 'num step-num', text: String(i + 1) }), h('span', { class: 't check-text', text: text })]);
       })));
     } else if (hasIng) {
       body.push(h('div', { class: 'missing' }, [h('p', { class: 'missing-text', text: TEXT.noSteps }), googleButton(r), linkForm(r)]));
     }
 
-    if (r.site) {
-      body.push(h('footer', { class: 'source' }, [h('p', { class: 'source-name' }, ['מקור: ', r.site])]));
-    }
+    if (r.site) body.push(h('p', { class: 'source' }, ['מקור: ', r.site]));
 
     const prevIdx = index - 1;
     const nextIdx = index + 1;
-    page.appendChild(h('div', { class: 'top-bar' }, [
-      h('a', { class: 'btn btn-bar', href: '#toc', text: TEXT.toc }),
-      staleLine(),
-    ]));
-    page.appendChild(h('div', { class: 'page-scroll' }, [h('article', { class: 'recipe-body' }, body)]));
-    page.appendChild(h('nav', { class: 'bottom-bar' }, [
-      // RTL: "previous" sits on the right and points right, "next" sits on the left and points left
-      h('button', { class: 'btn btn-arrow', type: 'button', 'aria-label': TEXT.prev, title: TEXT.prev, disabled: prevIdx < 0,
+    // RTL: "previous" sits on the right and points right, "next" sits on the left and points left
+    const foot = h('nav', { class: 'foot', 'aria-label': 'דפדוף' }, [
+      h('button', { class: 'arrow', type: 'button', 'aria-label': TEXT.prev, title: TEXT.prev, disabled: prevIdx < 0,
         onclick: function () { go('#r/' + prevIdx); } }, [icon('arrow-right')]),
-      h('span', { class: 'page-num', text: (index + 1) + ' / ' + state.flat.length }),
-      h('button', { class: 'btn btn-arrow', type: 'button', 'aria-label': TEXT.next, title: TEXT.next, disabled: nextIdx >= state.flat.length,
+      h('span', { class: 'pg', text: 'עמ׳ ' + (index + 1) }),
+      h('a', { class: 'home', href: '#toc', text: TEXT.toc }),
+      h('button', { class: 'arrow', type: 'button', 'aria-label': TEXT.next, title: TEXT.next, disabled: nextIdx >= state.flat.length,
         onclick: function () { go('#r/' + nextIdx); } }, [icon('arrow-left')]),
-    ]));
+    ]);
+    const page = notebookPage('recipe', r.name, [h('article', { class: 'recipe-body' }, body)], [foot]);
+    page.dataset.index = index;
     page._sync = syncPage;
+    page.querySelectorAll('.row').forEach(function (el) { el.addEventListener('animationend', function () { el.classList.remove('nudge'); }); });
     syncPage();
     return page;
   }
 
-  /* ---------- page flip ---------- */
+  /* ---------- page turning (brief 16): translate + opacity only, follows the finger ---------- */
+  // Hebrew book: the next page lies beneath on the left. Forward = the current page slides off to the right,
+  // revealing the next; back = the previous page slides in from the right over the current one.
+  // A shade on the page underneath carries the opacity change; the moving page stays opaque.
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TURN_MS = 360;
   let finishFlip = null;
 
-  // dir: 'next' (current page turns over to the right, revealing the one under it),
-  //      'prev' (the previous page turns back from the right onto this one), or null (no animation).
+  function shadeOf(page) {
+    let sh = page.querySelector(':scope > .turn-shade');
+    if (!sh) { sh = h('div', { class: 'turn-shade', 'aria-hidden': 'true' }); page.appendChild(sh); }
+    return sh;
+  }
+  function clearTurn(page) {
+    page.style.transition = ''; page.style.transform = ''; page.style.opacity = '';
+    const sh = page.querySelector(':scope > .turn-shade'); if (sh) { sh.style.transition = ''; sh.style.opacity = ''; }
+  }
+  function stageWidth() { return stage.clientWidth || window.innerWidth; }
+
+  // place a turn at progress p (0..1) without animation
+  function poseTurn(oldPage, newPage, dir, p) {
+    const w = stageWidth();
+    if (dir === 'next') { oldPage.style.transform = 'translateX(' + (p * w) + 'px)'; shadeOf(newPage).style.opacity = String(1 - p); }
+    else { newPage.style.transform = 'translateX(' + ((1 - p) * w) + 'px)'; shadeOf(oldPage).style.opacity = String(p); }
+  }
+
+  // animate a turn from progress `from` to its end (commit) or back to the start (cancel)
+  function runTurn(oldPage, newPage, dir, from, commit, done) {
+    const w = stageWidth();
+    const left = commit ? 1 - from : from;
+    const ms = Math.max(140, Math.round(TURN_MS * left));
+    const tr = 'transform ' + ms + 'ms var(--nb-ease-out)';
+    const op = 'opacity ' + ms + 'ms var(--nb-ease-out)';
+    const mover = dir === 'next' ? oldPage : newPage;
+    const under = dir === 'next' ? newPage : oldPage;
+    mover.style.transition = tr; shadeOf(under).style.transition = op;
+    requestAnimationFrame(function () {
+      if (dir === 'next') { oldPage.style.transform = 'translateX(' + (commit ? w : 0) + 'px)'; shadeOf(newPage).style.opacity = commit ? '0' : '1'; }
+      else { newPage.style.transform = 'translateX(' + (commit ? 0 : w) + 'px)'; shadeOf(oldPage).style.opacity = commit ? '1' : '0'; }
+    });
+    let ended = false;
+    function end() { if (ended) return; ended = true; done(); }
+    mover.addEventListener('transitionend', end, { once: true });
+    setTimeout(end, ms + 80);
+  }
+
+  // dir: 'next', 'prev', or null (no animation)
   function show(newPage, dir) {
     if (finishFlip) finishFlip();
     const old = stage.querySelector('.page:not(.leaving)');
-    if (!old || !dir || reduceMotion) {
+    if (!old || !dir) {
       stage.textContent = '';
       stage.appendChild(newPage);
       return;
     }
-    let mover;
-    if (dir === 'next') {
+    if (dir === 'next' && old.classList.contains('cover')) {
       stage.insertBefore(newPage, old);
-      mover = old;
-      old.classList.add('leaving', 'flip-out');
-    } else {
-      stage.appendChild(newPage);
-      mover = newPage;
-      old.classList.add('leaving');
-      newPage.classList.add('flip-in');
+      old.classList.add('leaving', 'cover-out');
+      stage.classList.add('flipping');
+      let doneCover = false;
+      finishFlip = function () {
+        if (doneCover) return;
+        doneCover = true; finishFlip = null;
+        stage.classList.remove('flipping');
+        if (old.parentNode) old.parentNode.removeChild(old);
+      };
+      old.addEventListener('animationend', finishFlip, { once: true });
+      setTimeout(finishFlip, 700);
+      return;
     }
+    old.classList.add('leaving');
     stage.classList.add('flipping');
     let done = false;
     finishFlip = function () {
       if (done) return;
-      done = true;
-      finishFlip = null;
+      done = true; finishFlip = null;
       stage.classList.remove('flipping');
       if (old.parentNode) old.parentNode.removeChild(old);
-      newPage.classList.remove('flip-in');
+      clearTurn(newPage); newPage.classList.remove('turn-top', 'turn-under');
     };
-    mover.addEventListener('animationend', finishFlip, { once: true });
-    setTimeout(finishFlip, 900);
+    if (reduceMotion) {
+      // reduced motion: a plain cross-fade
+      stage.appendChild(newPage); newPage.classList.add('turn-top'); newPage.style.opacity = '0';
+      newPage.style.transition = 'opacity 200ms ease';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { newPage.style.opacity = '1'; }); });
+      newPage.addEventListener('transitionend', finishFlip, { once: true });
+      setTimeout(finishFlip, 300);
+      return;
+    }
+    if (dir === 'next') { stage.insertBefore(newPage, old); newPage.classList.add('turn-under'); old.classList.add('turn-top'); }
+    else { stage.appendChild(newPage); newPage.classList.add('turn-top'); old.classList.add('turn-under'); }
+    poseTurn(old, newPage, dir, 0);
+    void newPage.offsetWidth;
+    runTurn(old, newPage, dir, 0, true, finishFlip);
   }
 
   /* ---------- routing ---------- */
@@ -537,9 +644,21 @@
     return r.index;
   }
 
+  let adopted = null; // a recipe page the finger already turned to
+
   function route(forcedDir) {
     let next = parseRoute();
-    if (next.kind !== 'cover' && state.status === 'loading') { show(loadingPage(), null); return; }
+    if (adopted && next.kind === 'recipe' && next.index === adopted.index) {
+      state.current = next; adopted = null; keepAwake(true); return;
+    }
+    adopted = null;
+    if (next.kind !== 'cover' && state.status === 'loading') {
+      // still loading: the cover still opens properly, onto a loading page
+      const fromCover = state.current && state.current.kind === 'cover';
+      show(loadingPage(), fromCover ? 'next' : null);
+      state.current = { kind: 'loading' };
+      return;
+    }
     if (next.kind !== 'cover' && state.status === 'error') { state.current = next; show(errorPage(), null); keepAwake(false); return; }
     if (next.kind === 'recipe' && !(next.index >= 0 && next.index < state.flat.length)) {
       history.replaceState(null, '', '#toc');
@@ -560,21 +679,76 @@
   window.addEventListener('hashchange', function () { route(null); });
 
   /* ---------- gestures & keys ---------- */
+  // drag right = next page, drag left = previous; commits past a third of the width or on a fast flick
 
-  let touch = null;
-  stage.addEventListener('touchstart', function (e) {
-    if (e.touches.length !== 1) { touch = null; return; }
-    touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
-  }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (!touch || !state.current || state.current.kind !== 'recipe') { touch = null; return; }
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touch.x;
-    const dy = t.clientY - touch.y;
-    touch = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    turn(dx > 0 ? 1 : -1); // finger moves right = the left-hand page turns over = next
-  }, { passive: true });
+  let drag = null;
+  let dragged = false;
+  stage.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || e.button > 0 || finishFlip) return;
+    if (!state.current || state.current.kind !== 'recipe') return;
+    if (e.target.closest('input[type="url"], input[type="password"], input[type="search"]')) return;
+    drag = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: null, to: null, page: null, dir: null };
+    dragged = false;
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const cur = stage.querySelector('.page:not(.leaving)');
+    if (!drag.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+      if (drag.axis === 'y') { drag = null; return; }          // vertical: the page scrolls as usual
+      dragged = true;
+      try { stage.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+      const step = dx > 0 ? 1 : -1;                             // finger moves right = next
+      const i = state.current.index + step;
+      drag.cur = cur;
+      if (i >= 0 && i < state.flat.length && !reduceMotion) {
+        drag.to = i; drag.dir = step > 0 ? 'next' : 'prev';
+        drag.page = recipePage(i);
+        if (drag.dir === 'next') { stage.insertBefore(drag.page, cur); drag.page.classList.add('turn-under'); cur.classList.add('turn-top'); }
+        else { stage.appendChild(drag.page); drag.page.classList.add('turn-top'); cur.classList.add('turn-under'); }
+      }
+    }
+    const w = stageWidth();
+    if (drag.to === null) { drag.cur.style.transform = 'translateX(' + (dx * 0.12) + 'px)'; return; }  // nowhere to go
+    const p = Math.max(0, Math.min(1, (drag.dir === 'next' ? dx : -dx) / w));
+    poseTurn(drag.cur, drag.page, drag.dir, p);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.axis) return;
+    setTimeout(function () { dragged = false; }, 0);
+    const dx = e.clientX - d.x, w = stageWidth();
+    if (d.to === null) {
+      d.cur.style.transition = 'transform 200ms var(--nb-ease-out)'; d.cur.style.transform = '';
+      setTimeout(function () { clearTurn(d.cur); }, 220);
+      if (reduceMotion && Math.abs(dx) > w / 3) turn(dx > 0 ? 1 : -1);  // reduced motion: no drag, a fade on release
+      return;
+    }
+    const along = d.dir === 'next' ? dx : -dx;
+    const v = along / Math.max(1, performance.now() - d.t);
+    const commit = along > w / 3 || v > 0.55;
+    const p = Math.max(0, Math.min(1, along / w));
+    stage.classList.add('flipping');
+    runTurn(d.cur, d.page, d.dir, p, commit, function () {
+      stage.classList.remove('flipping');
+      if (commit) {
+        d.cur.parentNode && d.cur.parentNode.removeChild(d.cur);
+        clearTurn(d.page); d.page.classList.remove('turn-top', 'turn-under');
+        adopted = { index: d.to };
+        location.hash = '#r/' + d.to;
+      } else {
+        d.page.parentNode && d.page.parentNode.removeChild(d.page);
+        clearTurn(d.cur); d.cur.classList.remove('turn-top', 'turn-under');
+      }
+    });
+  }
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  // a drag is not a tap
+  stage.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 
   function turn(step) {
     if (!state.current || state.current.kind !== 'recipe') return;

@@ -50,6 +50,14 @@
     return String(cell || '').split(/\r\n|\r|\n/).map(function (l) { return l.trim(); }).filter(Boolean);
   }
 
+  // Alex, 8.12.2026: a "בלי תנור" note is never shown (the steps already say whether the oven is used).
+  // Drops a sentence that starts with "בלי תנור" (up to its full stop); the rest of the note stays as written.
+  function visibleNote(text) {
+    return String(text || '').split(/(?<=\.)\s+/).filter(function (sentence) {
+      return !/^בלי תנור/.test(sentence.trim());
+    }).join(' ').trim();
+  }
+
   function isSectionHeader(line) {
     return /:$/.test(line);
   }
@@ -69,7 +77,8 @@
         time: cell(3),
         ahead: cell(4),
         qty: cell(5),
-        notes: cell(6),
+        notes: visibleNote(cell(6)),
+        notesRaw: cell(6),        // as written in the sheet, used when saving an edit
         site: cell(7),
         ingredients: lines(r[8]).map(function (t) { return { text: t, header: isSectionHeader(t) }; }),
         steps: lines(r[10]),
@@ -99,7 +108,7 @@
   }
 
   const api = { parseCSV: parseCSV, rowsToRecipes: rowsToRecipes, toChapters: toChapters,
-    looksLikeSheet: looksLikeSheet, isSectionHeader: isSectionHeader, CHAPTERS: CHAPTERS, OTHER_TITLE: OTHER_TITLE };
+    looksLikeSheet: looksLikeSheet, isSectionHeader: isSectionHeader, visibleNote: visibleNote, CHAPTERS: CHAPTERS, OTHER_TITLE: OTHER_TITLE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.RecipeData = api;
 })(this);

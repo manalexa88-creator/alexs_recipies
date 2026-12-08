@@ -1,15 +1,24 @@
 /*
-  סקריפט לגיליון "רשימת קניות שבועית בסיסית".
-  הוא מקבל מהאפליקציה קישור למתכון ששמור בו אין אופן הכנה, וכותב אותו בעמודה L (קישור).
-  הוא לא נוגע בשום תא אחר, ולא כותב אם:
+  סקריפט לגיליון "רשימת קניות שבועית בסיסית", לשונית "מתכונים".
+  האפליקציה שולחת אליו שני סוגי שמירה:
+
+  1. קישור (ברירת המחדל): כותב לעמודה L (קישור) של מתכון שאין בו אופן הכנה.
+     לא כותב אם: יש למתכון אופן הכנה (עמודה K), או שבעמודה L כבר יש קישור
+     שאינו הקישור שהאפליקציה מבקשת להחליף ("החלפה" שולחת את הקישור הקודם).
+
+  2. הערה (action: "note"): כותב לעמודה G (הערות) של המתכון, מכל מתכון.
+     לא כותב אם ההערה בגיליון השתנתה בינתיים, כלומר היא לא זהה להערה
+     שהאפליקציה הציגה ("previous"). כך עריכה בטלפון לא דורסת שינוי בגיליון.
+
+  בשני המקרים הוא לא נוגע בשום תא אחר, ולא כותב אם:
     - הקוד הסודי לא נכון;
-    - הקישור לא מתחיל ב־http:// או https://;
-    - לא נמצאה בדיוק שורה אחת עם שם המתכון;
-    - יש למתכון אופן הכנה (עמודה K);
-    - כבר יש בעמודה L קישור, והוא לא הקישור שהאפליקציה מבקשת להחליף ("החלפה" בודקת את הקישור הקודם).
+    - לא נמצאה בדיוק שורה אחת עם שם המתכון.
   הקוד הסודי נשמר בהגדרות הסקריפט (Script Properties) בשם TOKEN. הוא לא נשמר כאן.
 */
 const SHEET_GID = 1026030611; // הלשונית "מתכונים"
+const COL_NOTES = 7;          // G
+const COL_STEPS = 11;         // K
+const COL_LINK = 12;          // L
 
 function doPost(e) {
   try {
@@ -17,10 +26,12 @@ function doPost(e) {
     const token = PropertiesService.getScriptProperties().getProperty('TOKEN');
     if (!token || body.token !== token) return reply({ ok: false, error: 'token' });
 
-    const link = String(body.link || '').trim();
-    if (!/^https?:\/\/\S+$/i.test(link)) return reply({ ok: false, error: 'link' });
     const name = String(body.name || '').trim();
     if (!name) return reply({ ok: false, error: 'name' });
+    const isNote = body.action === 'note';
+    const value = isNote ? String(body.note == null ? '' : body.note).trim() : String(body.link || '').trim();
+    if (!isNote && !/^https?:\/\/\S+$/i.test(value)) return reply({ ok: false, error: 'link' });
+    if (isNote && value.length > 2000) return reply({ ok: false, error: 'long' });
 
     const sheet = SpreadsheetApp.getActive().getSheets().filter(function (s) { return s.getSheetId() === SHEET_GID; })[0];
     if (!sheet) return reply({ ok: false, error: 'server' });
@@ -37,9 +48,16 @@ function doPost(e) {
       if (rows.length !== 1) return reply({ ok: false, error: 'name' });
       const row = values[rows[0]];
       const previous = String(body.previous || '').trim();
-      const current = String(row[11]).trim();
-      if (String(row[10]).trim() || current !== previous) return reply({ ok: false, error: 'taken' });
-      sheet.getRange(rows[0] + 1, 12).setValue(link); // עמודה L
+
+      if (isNote) {
+        if (String(row[COL_NOTES - 1]).trim() !== previous) return reply({ ok: false, error: 'changed' });
+        // text that starts like a formula is stored as plain text
+        sheet.getRange(rows[0] + 1, COL_NOTES).setValue(/^[=+\-@]/.test(value) ? "'" + value : value);
+      } else {
+        const current = String(row[COL_LINK - 1]).trim();
+        if (String(row[COL_STEPS - 1]).trim() || current !== previous) return reply({ ok: false, error: 'taken' });
+        sheet.getRange(rows[0] + 1, COL_LINK).setValue(value);
+      }
     } finally {
       lock.releaseLock();
     }

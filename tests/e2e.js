@@ -126,7 +126,7 @@ async function swipe(page, fromX, toX) {
     let headers = 0;
     for (let i = 0; i < flat.length; i++) {
       await page.evaluate((n) => { location.hash = '#r/' + n; }, i);
-      await page.waitForFunction(() => !document.querySelector('.stage.flipping'));
+      await page.waitForFunction((n) => window.__recipes.state.current.index === n && !document.querySelector('.stage.flipping') && document.querySelectorAll('#stage > .page').length === 1, i);
       const d = await page.$eval('.page.recipe:not(.leaving)', (p) => ({
         name: p.querySelector('.recipe-title .title-text').textContent,
         ing: [...p.querySelectorAll('.ingredients > li')].map((li) => ({
@@ -226,13 +226,13 @@ async function swipe(page, fromX, toX) {
     let withL = 0, without = 0;
     for (let i = 0; i < flat.length; i++) {
       await page.evaluate((n) => { location.hash = '#r/' + n; }, i);
-      await page.waitForFunction(() => !document.querySelector('.stage.flipping'));
+      await page.waitForFunction((n) => window.__recipes.state.current.index === n && !document.querySelector('.stage.flipping') && document.querySelectorAll('#stage > .page').length === 1, i);
       const a = await page.$('.page.recipe:not(.leaving) .title-row .linkicon');
       if (flat[i].link) {
         assert(a, 'missing button: ' + flat[i].name);
         assert(await a.getAttribute('aria-label') === 'למתכון המקורי', 'label');
         const box = await a.boundingBox(); assert(box.width >= 44 && box.height >= 44, 'icon smaller than 44px');
-        const sameRow = await a.evaluate((el) => { const t = el.parentNode.querySelector('.recipe-title').getBoundingClientRect(); const b = el.getBoundingClientRect(); return b.top < t.bottom && b.bottom > t.top; });
+        const sameRow = await a.evaluate((el) => { const t = el.closest('.title-row').querySelector('.recipe-title').getBoundingClientRect(); const b = el.getBoundingClientRect(); return b.top < t.bottom && b.bottom > t.top; });
         assert(sameRow, 'button not beside the title: ' + flat[i].name);
         assert(await a.getAttribute('href') === flat[i].link, 'href: ' + flat[i].name);
         assert(await a.getAttribute('target') === '_blank', 'target');
@@ -243,8 +243,9 @@ async function swipe(page, fromX, toX) {
     await page.evaluate((n) => { location.hash = '#r/' + n; }, i);
     await page.waitForFunction(() => !document.querySelector('.stage.flipping'));
     const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('.page.recipe:not(.leaving) .title-row .linkicon')]);
-    await popup.waitForURL(/^https?:/);
-    const url = popup.url();
+    // a new tab opened; some recipe sites are slow, so the address is read best-effort
+    await popup.waitForURL(/^https?:/, { timeout: 10000 }).catch(() => {});
+    const url = popup.url() || '(נפתחה, עדיין נטענת)';
     await popup.close();
     await page.bringToFront();
     return withL + ' עם כפתור, ' + without + ' בלי; נפתחה לשונית חדשה: ' + url.slice(0, 60);
@@ -426,7 +427,7 @@ async function swipe(page, fromX, toX) {
     assert((await st()).startsWith('---'), 'step 3 marked first: ' + await st());
     const blinking = await p.$$eval('.page:not(.leaving) .steps .row', (r) => r.map((x, i) => x.classList.contains('nudge') ? i : -1).filter((i) => i >= 0));
     assert(JSON.stringify(blinking) === '[0]', 'the step to mark should blink: ' + blinking);
-    assert(!(await p.$('.page:not(.leaving) .form-msg, .page:not(.leaving) [role="alert"]')), 'a message appeared');
+    assert(!(await p.$$eval('.page:not(.leaving) .form-msg, .page:not(.leaving) [role="alert"]', (m) => m.some((x) => x.textContent.trim()))), 'a message appeared');
     await tapRow(p, 'steps', 0); await tapRow(p, 'steps', 1);
     await tapRow(p, 'steps', 3);                                   // step 4 before step 3
     assert((await st()).startsWith('VV--'), 'step 4 before 3: ' + await st());
@@ -482,13 +483,16 @@ async function swipe(page, fromX, toX) {
     let last = posts[posts.length - 1];
     assert(last.name === 'בדיקה: בלי מרכיבים ובלי הכנה' && last.link === 'https://example.com/beets' && last.previous === '', JSON.stringify(last));
     assert(await p.getAttribute(cur + '.title-row .linkicon', 'href') === 'https://example.com/beets', 'href');
-    assert(await p.isVisible(cur + 'button:text("החלפה")') && !(await p.isVisible(cur + 'input[type=url]')), 'החלפה not offered');
+    assert(await p.isVisible(cur + '.title-row .replace-icon') && !(await p.isVisible(cur + 'input[type=url]')), 'החלפה (pencil) not offered');
+    const linkBox = await p.$eval(cur + '.title-row .linkbtn', (e) => e.getBoundingClientRect().width);
+    const penBox = await p.$eval(cur + '.title-row .replace-icon', (e) => e.getBoundingClientRect().width);
+    assert(linkBox > penBox, 'the link should lead, the pencil stay small');
     assert(await p.textContent(cur + '.missing-text') === 'חסר מתכון', 'recipe text changed');
     await p.screenshot({ path: path.join(SHOTS, '15-link-saved.png') });
     await p.reload(); await waitReady(p);
     assert(await p.getAttribute(cur + '.title-row .linkicon', 'href') === 'https://example.com/beets', 'lost before sheet caught up');
     // החלפה: sends the previous link, the code is remembered
-    await p.click(cur + 'button:text("החלפה")');
+    await p.click(cur + '.title-row .replace-icon');
     assert(await p.inputValue(cur + 'input[type=url]') === 'https://example.com/beets', 'not prefilled');
     assert(!(await p.isVisible(cur + 'input[type=password]')), 'asked for the code again');
     await p.fill(cur + 'input[type=url]', 'https://example.com/beets-2');
@@ -506,6 +510,65 @@ async function swipe(page, fromX, toX) {
     return 'שדה ושמירה; קישור לא תקין וקוד שגוי נחסמו; סמל ליד הכותרת; החלפה שולחת את הקישור הקודם; הגיליון קובע';
   });
 
+  await check('הערות', 'notes: edit on the page (pencil), add on an empty panel, saved to the sheet script, the sheet decides', async () => {
+    const ctx = await browser.newContext(PHONE);
+    await ctx.addInitScript(() => {
+      Object.defineProperty(window, 'RECIPE_CONFIG', { configurable: false, get: () => ({ saveUrl: 'https://script.google.com/macros/s/TEST/exec' }), set: () => {} });
+    });
+    const posts = [];
+    let sheetCsv = FIXTURE;
+    let answer = { ok: true };
+    await ctx.route(CSV_GLOB, (r) => r.fulfill({ status: 200, contentType: 'text/csv; charset=utf-8', body: sheetCsv }));
+    await ctx.route('https://script.google.com/**', async (r) => {
+      const body = JSON.parse(r.request().postData()); posts.push(body);
+      await r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(body.token === 'secret-code' ? answer : { ok: false, error: 'token' }) });
+    });
+    const p = await ctx.newPage(); watch(p);
+    await p.goto(BASE + '#toc'); await waitReady(p);
+    const cur = '.page.recipe:not(.leaving) ';
+    // a recipe with a note: pencil → edit → save
+    await openRecipeByName(p, 'בדיקה: מתכון מלא');
+    assert(await p.isVisible(cur + '.note .note-pencil'), 'no pencil on the note');
+    await p.click(cur + '.note .note-pencil');
+    assert(await p.inputValue(cur + '.note-area') === 'בדיקה עם "מירכאות" ו־English words', 'editor not prefilled');
+    await p.fill(cur + '.note-area', 'הערה חדשה מהטלפון');
+    await p.fill(cur + '.note-editing input[type=password]', 'secret-code');
+    await p.click(cur + '.note-editing button:text("שמירה")');
+    await p.waitForSelector(cur + '.note .note-text');
+    assert(await p.textContent(cur + '.note .note-text') === 'הערה חדשה מהטלפון', 'sticky not updated');
+    let last = posts[posts.length - 1];
+    assert(last.action === 'note' && last.note === 'הערה חדשה מהטלפון' && last.previous === 'בדיקה עם "מירכאות" ו־English words', JSON.stringify(last));
+    await p.reload(); await waitReady(p);
+    assert(await p.textContent(cur + '.note .note-text') === 'הערה חדשה מהטלפון', 'lost before the sheet caught up');
+    // a recipe with no note: an empty panel; the sticky appears after saving (code remembered)
+    await openRecipeByName(p, 'בדיקה: מתכון ארוך');
+    assert(!(await p.$(cur + '.note:not(.note-empty)')) && await p.isVisible(cur + '.note-empty .note-area'), 'no empty panel');
+    assert(!(await p.isVisible(cur + '.note-empty button:text("שמירה")')), 'save shown before typing');
+    await p.screenshot({ path: path.join(SHOTS, '16-note-empty.png') });
+    await p.fill(cur + '.note-empty .note-area', 'לנסות עם פחות סוכר');
+    assert(!(await p.isVisible(cur + '.note-empty input[type=password]')), 'asked for the code again');
+    await p.click(cur + '.note-empty button:text("שמירה")');
+    await p.waitForSelector(cur + '.note .note-text');
+    assert(await p.textContent(cur + '.note .note-text') === 'לנסות עם פחות סוכר', 'new sticky missing');
+    await p.screenshot({ path: path.join(SHOTS, '17-note-added.png') });
+    // the sheet changed meanwhile: the save is refused with a message, nothing is lost on screen
+    answer = { ok: false, error: 'changed' };
+    await p.click(cur + '.note .note-pencil');
+    await p.fill(cur + '.note-area', 'ניסיון');
+    await p.click(cur + '.note-editing button:text("שמירה")');
+    await p.waitForFunction(() => /השתנתה בגיליון/.test((document.querySelector('.page.recipe:not(.leaving) .note-editing .form-msg') || {}).textContent || ''));
+    await p.click(cur + '.note-editing button:text("ביטול")');
+    assert(await p.textContent(cur + '.note .note-text') === 'לנסות עם פחות סוכר', 'cancel changed the note');
+    // once the sheet shows something else, the sheet decides
+    sheetCsv = FIXTURE.replace('בדיקה עם ""מירכאות"" ו־English words', 'נכתב בגיליון');
+    await p.reload(); await waitReady(p);
+    await openRecipeByName(p, 'בדיקה: מתכון מלא');
+    assert(await p.textContent(cur + '.note .note-text') === 'נכתב בגיליון', 'sheet did not win');
+    await ctx.close();
+    return 'עריכה בעיפרון ושמירה; חלונית ריקה הופכת לפתק; קוד נזכר; שינוי בגיליון מוגן; הגיליון קובע';
+  });
+
   await check('2b', 'no script address configured → the attach option is hidden', async () => {
     const ctx = await browser.newContext(PHONE);
     await ctx.addInitScript(() => {
@@ -516,8 +579,10 @@ async function swipe(page, fromX, toX) {
     await p.goto(BASE + '#toc'); await waitReady(p);
     await openRecipeByName(p, 'בדיקה: בלי מרכיבים ובלי הכנה');
     const has = await p.$('.page.recipe:not(.leaving) .link-form');
+    const pencil = await p.$('.page.recipe:not(.leaving) .note-pencil, .page.recipe:not(.leaving) .note-empty');
     await ctx.close();
     assert(!has, 'shown without config');
+    assert(!pencil, 'note editing shown without config');
   });
 
   await check('ג', 'a long recipe scrolls inside its page and nothing spills to the next page', async () => {

@@ -47,6 +47,14 @@ test('chapters: fixed order, alphabetical inside, "שונות" last, empty chapt
   assert.deepStrictEqual(ch[4].recipes.map((r) => r.name), ['בדיקה: סוג לא מוכר', 'בדיקה: סוג ריק']);
 });
 
+test('a "בלי תנור" note is never shown; the rest of the note stays word for word', () => {
+  assert.strictEqual(D.visibleNote('בלי תנור'), '');
+  assert.strictEqual(D.visibleNote('בלי תנור, הכול במחבת'), '');
+  assert.strictEqual(D.visibleNote('בלי תנור. כשעה ורבע בסך הכול. טבעוני'), 'כשעה ורבע בסך הכול. טבעוני');
+  assert.strictEqual(D.visibleNote('אפייה קצרה. בלי תנור למרק. מגישים חם'), 'אפייה קצרה. מגישים חם');
+  assert.strictEqual(D.visibleNote('התנור משמש רק לבטטה'), 'התנור משמש רק לבטטה');
+});
+
 test('an HTML error page is not mistaken for the sheet', () => {
   assert.strictEqual(D.looksLikeSheet(D.parseCSV('<html><body>error</body></html>')), false);
   assert.strictEqual(D.looksLikeSheet(D.parseCSV(fixture)), true);

@@ -33,6 +33,8 @@
       taken: 'בגיליון כבר יש למתכון הזה קישור או אופן הכנה',
       offline: 'אין חיבור לאינטרנט. נסי שוב כשיהיה חיבור',
       server: 'לא הצלחתי לשמור. נסי שוב',
+      changed: 'ההערה השתנתה בגיליון בינתיים. סגרי ופתחי את האפליקציה ונסי שוב',
+      long: 'ההערה ארוכה מדי',
     },
     stale: function (d) { return 'מוצג עותק שמור מ־' + d; },
   };
@@ -94,6 +96,7 @@
     if (!D.looksLikeSheet(rows)) throw new Error('not the recipe sheet');
     const recipes = D.rowsToRecipes(rows);
     mergePendingLinks(recipes);
+    mergePendingNotes(recipes);
     state.chapters = D.toChapters(recipes);
     state.flat = [];
     state.chapters.forEach(function (c) { c.recipes.forEach(function (r) { state.flat.push(r); }); });
@@ -117,6 +120,39 @@
       delete pending[r.name]; changed = true;                          // sheet caught up, or the sheet says otherwise
     });
     if (changed) storeSet('links', JSON.stringify(pending));
+  }
+
+  // Notes saved from the app wait here until the published sheet shows them (same rule as links: the sheet decides).
+  function pendingNotes() {
+    try { return JSON.parse(storeGet('notes') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function mergePendingNotes(recipes) {
+    const pending = pendingNotes();
+    let changed = false;
+    recipes.forEach(function (r) {
+      const e = pending[r.name];
+      if (!e) return;
+      if (r.notesRaw === (e.previous || '')) { r.notesRaw = e.note; r.notes = D.visibleNote(e.note); return; }
+      delete pending[r.name]; changed = true;
+    });
+    if (changed) storeSet('notes', JSON.stringify(pending));
+  }
+
+  async function saveNote(recipe, note, token, previous) {
+    if (navigator.onLine === false) return 'offline';
+    let res;
+    try {
+      res = await fetch(CONFIG.saveUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'note', token: token, name: recipe.name, note: note, previous: previous || '' }) });
+    } catch (e) { return 'offline'; }
+    let data = null;
+    try { data = await res.json(); } catch (e) { return 'server'; }
+    if (!data || !data.ok) return (data && data.error) || 'server';
+    const pending = pendingNotes();
+    pending[recipe.name] = { note: note, previous: previous || '' };
+    storeSet('notes', JSON.stringify(pending));
+    recipe.notesRaw = note; recipe.notes = D.visibleNote(note);
+    return 'ok';
   }
 
   async function saveLink(recipe, link, token, previous) {
@@ -358,6 +394,7 @@
     'arrow-right': 'M9 5l7 7-7 7',
     'arrow-left': 'M15 5l-7 7 7 7',
     link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2',
+    pencil: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',
   };
   function icon(name) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -388,10 +425,7 @@
     const form = h('form', { class: 'link-fields', novalidate: true }, [
       h('div', { class: 'link-row' }, [linkIn, saveBtn]), codeIn, msg,
     ]);
-    const replaceBtn = h('button', { class: 'pen-btn quiet', type: 'button', text: 'החלפה', onclick: function () {
-      form.hidden = false; replaceBtn.hidden = true; linkIn.value = r.link || ''; linkIn.focus(); linkIn.select();
-    } });
-    if (r.link) form.hidden = true; else replaceBtn.hidden = true;
+    if (r.link) form.hidden = true;  // the pencil beside the title link opens it
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       msg.textContent = '';
@@ -406,7 +440,73 @@
       if (result === 'token') { storeDel('token'); codeIn.value = ''; codeIn.hidden = false; }
       msg.textContent = TEXT.saveErr[result] || TEXT.saveErr.server;
     });
-    return h('div', { class: 'link-form' }, [replaceBtn, form]);
+    return h('div', { class: 'link-form' }, [form]);
+  }
+
+  // Notes (Alex, 8.12.2026): edited right on the recipe page and saved to column G of the sheet.
+  // With a note: the sticky note has a small pencil. Without one: an empty panel; after saving, the sticky appears.
+  function noteBlock(r) {
+    const editable = !!CONFIG.saveUrl;
+    const wrap = h('div', { class: 'note-wrap' });
+
+    function sticky() {
+      return h('div', { class: 'note' }, [
+        h('b', { text: 'שימו לב' }),
+        h('span', { class: 'note-text', text: r.notes }),
+        editable ? h('button', { class: 'note-pencil', type: 'button', 'aria-label': 'עריכת ההערה', title: 'עריכת ההערה', onclick: function () { render(true); } }, [icon('pencil')]) : null,
+      ]);
+    }
+
+    function editor(empty) {
+      const area = h('textarea', { class: 'note-area', rows: empty ? 2 : 3, dir: 'auto', 'aria-label': empty ? 'הוספת הערה' : 'עריכת ההערה',
+        placeholder: empty ? 'הוספת הערה…' : '' });
+      area.value = empty ? '' : r.notes;
+      const codeIn = h('input', { type: 'password', class: 'nb-field', autocomplete: 'off', placeholder: TEXT.codeLabel, 'aria-label': TEXT.codeLabel });
+      codeIn.hidden = !!storeGet('token');
+      const msg = h('p', { class: 'form-msg', role: 'status' });
+      const saveBtn = h('button', { class: 'pen-btn', type: 'submit', text: TEXT.save });
+      const cancelBtn = empty ? null : h('button', { class: 'pen-btn quiet', type: 'button', text: TEXT.cancel, onclick: function () { render(false); } });
+      const actions = h('div', { class: 'note-actions' }, [saveBtn, cancelBtn]);
+      const form = h('form', { class: 'note ' + (empty ? 'note-empty' : 'note-editing'), novalidate: true }, [
+        empty ? null : h('b', { text: 'שימו לב' }), area, codeIn, msg, actions,
+      ]);
+      if (empty) {
+        // the empty panel stays quiet until something is typed
+        actions.hidden = true; codeIn.hidden = true;
+        area.addEventListener('input', function () {
+          const has = area.value.trim().length > 0;
+          actions.hidden = !has; codeIn.hidden = !has || !!storeGet('token');
+        });
+      }
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        msg.textContent = '';
+        const text = area.value.trim();
+        if (empty && !text) { area.focus(); return; }
+        const token = storeGet('token') || codeIn.value.trim();
+        if (!token) { codeIn.hidden = false; msg.textContent = TEXT.saveErr.token; codeIn.focus(); return; }
+        saveBtn.disabled = true; saveBtn.textContent = TEXT.saving;
+        const result = await saveNote(r, text, token, r.notesRaw || '');
+        saveBtn.disabled = false; saveBtn.textContent = TEXT.save;
+        if (result === 'ok') { storeSet('token', token); render(false); return; }
+        if (result === 'token') { storeDel('token'); codeIn.value = ''; codeIn.hidden = false; }
+        msg.textContent = TEXT.saveErr[result] || TEXT.saveErr.server;
+      });
+      form._focus = function () { area.focus(); area.setSelectionRange(area.value.length, area.value.length); };
+      return form;
+    }
+
+    function render(editing) {
+      wrap.textContent = '';
+      if (r.notes && !editing) wrap.appendChild(sticky());
+      else if (editable) {
+        const f = editor(!r.notes);
+        wrap.appendChild(f);
+        if (editing) f._focus();   // focus at once, so nothing typed elsewhere lands in the note
+      }
+    }
+    render(false);
+    return wrap.childNodes.length ? wrap : null;
   }
 
   // Mockup A's recipe page: handwritten title with a red underline, the oven heat circled in red pen,
@@ -415,6 +515,7 @@
     const r = state.flat[index];
     const hasIng = r.ingredients.length > 0;
     const hasSteps = r.steps.length > 0;
+    const canReplace = !hasSteps && !!CONFIG.saveUrl;
 
     function row(list, i, content, extraCls) {
       const input = h('input', { type: 'checkbox', class: 'nb-box' });
@@ -470,11 +571,18 @@
       staleLine(),
       h('div', { class: 'title-row' }, [
         h('h1', { class: 'title recipe-title' }, [h('span', { class: 'title-text', text: r.name }), underline()]),
-        r.link ? h('a', { class: 'linkicon', href: r.link, target: '_blank', rel: 'noopener', 'aria-label': TEXT.original, title: TEXT.original }, [icon('link')]) : null,
+        r.link || canReplace ? h('div', { class: 'title-actions' }, [
+          r.link ? h('a', { class: 'linkbtn linkicon', href: r.link, target: '_blank', rel: 'noopener', 'aria-label': TEXT.original, title: TEXT.original }, [icon('link'), h('span', { class: 'linkbtn-text', text: 'למתכון', 'aria-hidden': 'true' })]) : null,
+          r.link && canReplace ? h('button', { class: 'replace-icon', type: 'button', 'aria-label': 'החלפת הקישור', title: 'החלפת הקישור', onclick: function () {
+            const f = page.querySelector('.link-fields'); if (!f) return;
+            f.hidden = false; const inp = f.querySelector('input[type=url]'); inp.value = r.link; inp.focus(); inp.select();
+          } }, [icon('pencil')]) : null,
+        ]) : null,
       ]),
     ];
     if (facts.length) body.push(h('div', { class: 'facts' }, facts));
-    if (r.notes) body.push(h('div', { class: 'note' }, [h('b', { text: 'שימו לב' }), h('span', { class: 'note-text', text: r.notes })]));
+    const notes = noteBlock(r);
+    if (notes) body.push(notes);
     if (r.ahead) body.push(h('p', { class: 'ahead' }, [h('span', { text: 'מכינים מראש: ' }), r.ahead]));
 
     let clearBtn = null;
@@ -686,7 +794,7 @@
   stage.addEventListener('pointerdown', function (e) {
     if (!e.isPrimary || e.button > 0 || finishFlip) return;
     if (!state.current || state.current.kind !== 'recipe') return;
-    if (e.target.closest('input[type="url"], input[type="password"], input[type="search"]')) return;
+    if (e.target.closest('input[type="url"], input[type="password"], input[type="search"], textarea')) return;
     drag = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: null, to: null, page: null, dir: null };
     dragged = false;
   });

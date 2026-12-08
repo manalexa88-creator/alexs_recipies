@@ -265,13 +265,23 @@ html, body {
 .nb .title .title-text { position: relative; }
 .nb .title .title-line { display: block; width: 100%; height: 10px; margin-top: -10px; overflow: visible; }
 .nb .title .title-line path { fill: none; stroke: var(--nb-margin); stroke-width: 2.2; stroke-linecap: round; }
-.nb .linkicon {
-  flex: none; width: 44px; height: 44px; margin-top: 6px; display: grid; place-items: center; border-radius: 50%;
-  color: var(--nb-ink); transition: transform 120ms var(--nb-ease-out);
+/* the original-recipe link: a small pen-drawn button beside the title; replacing it is a quiet pencil icon */
+.nb .title-actions { flex: none; display: flex; align-items: center; gap: 2px; margin-top: 8px; }
+.nb .linkbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  font: 600 15px var(--nb-text); color: var(--nb-ink); text-decoration: none;
+  border: 1.6px solid var(--nb-ink); border-radius: 18px 14px 20px 12px / 14px 20px 12px 18px; background: rgba(241,230,204,.6);
+  transition: transform 120ms var(--nb-ease-out);
 }
-.nb .linkicon:active { transform: scale(.92); }
-.nb .linkicon .icon { width: 24px; height: 24px; }
-.nb .linkicon:focus-visible { outline: 2px dashed var(--nb-margin); outline-offset: 2px; }
+.nb .linkbtn .icon { width: 20px; height: 20px; }
+.nb .linkbtn:active { transform: scale(.95); }
+.nb .replace-icon {
+  width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; border-radius: 50%;
+  color: var(--nb-pencil); transition: transform 120ms var(--nb-ease-out);
+}
+.nb .replace-icon .icon { width: 18px; height: 18px; }
+.nb .replace-icon:active { transform: scale(.9); }
+.nb .linkbtn:focus-visible, .nb .replace-icon:focus-visible { outline: 2px dashed var(--nb-margin); outline-offset: 2px; }
 
 /* the oven heat leads the page with the name: large, circled in red pen */
 .nb .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: 8px; line-height: var(--nb-line); }
@@ -392,6 +402,32 @@ html, body {
 /* ---------- icons ---------- */
 
 .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- notes: edit on the page (pencil on the sticky; an empty panel when there is no note) ---------- */
+
+.nb .note-wrap { position: relative; }
+.nb .note .note-pencil {
+  position: absolute; top: 4px; left: 4px; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; background: none; cursor: pointer; border-radius: 50%; color: var(--nb-pencil); transition: transform 120ms var(--nb-ease-out);
+}
+.nb .note .note-pencil .icon { width: 18px; height: 18px; }
+.nb .note .note-pencil:active { transform: scale(.9); }
+.nb .note .note-pencil:focus-visible { outline: 2px dashed var(--nb-margin); outline-offset: 2px; }
+.nb .note-area {
+  display: block; width: 100%; min-height: 3.2em; resize: vertical; margin: 0; padding: 4px 0;
+  font: 400 17px/26px var(--nb-text); color: var(--nb-ink); background: transparent; border: 0; border-bottom: 1.5px dashed rgba(37,52,79,.35);
+}
+.nb .note-area:focus { outline: none; border-bottom-color: var(--nb-margin); }
+.nb .note-area::placeholder { color: var(--nb-pencil); }
+.nb .note-editing .nb-field, .nb .note-empty .nb-field { margin-top: 8px; }
+.nb .note-actions { display: flex; gap: 10px; margin-top: 10px; }
+.nb .note .form-msg { color: var(--nb-ink); }   /* red on the yellow note would fail AA */
+/* no note yet: a quiet pencilled outline on the paper, not a sticky */
+.nb .note.note-empty {
+  background: none; box-shadow: none; transform: none; padding: 8px 12px;
+  border: 1.5px dashed rgba(94,89,79,.55); border-radius: 6px 10px 8px 12px;
+}
+.nb .note.note-empty::before { display: none; }
 
 /* ---------- missing recipe + attach a link (mockup A, brief 16/17/21) ---------- */
 
